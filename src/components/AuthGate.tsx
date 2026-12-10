@@ -40,7 +40,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
 
     if (!/^[A-Z0-9\-]{4,24}$/.test(cleanedReg)) {
       setLocalError(
-        'Enter a valid registration number (4–24 letters, numbers, or hyphens, e.g. 01DDT24F1001).'
+        'Enter a valid registration number (4–24 letters, numbers, or hyphens, E.G. 01DIT26F0000).'
       );
       return;
     }
@@ -82,7 +82,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <div className="flex items-start gap-2.5">
               <Award className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-white">7 Subtopic Activities:</strong> Earn up to 1,100 accumulated points across DBMS, ERD, Normalization, SQL DML/DDL, and Blitz Review.
+                <strong className="text-white">12 Subtopic Activities:</strong> Earn up to 1,200 accumulated points across all 5 DFC20283 syllabus topics.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
@@ -166,7 +166,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     required
                     value={regNumber}
                     onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
-                    placeholder="e.g. 01DDT24F1001"
+                    placeholder="E.G. 01DIT26F0000"
                     maxLength={24}
                     className="mt-1.5 w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 uppercase"
                   />

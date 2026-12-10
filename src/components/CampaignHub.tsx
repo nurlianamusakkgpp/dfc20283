@@ -235,6 +235,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
                       type="text"
                       value={regInput}
                       onChange={(e) => setRegInput(e.target.value.toUpperCase())}
+                      placeholder="E.G. 01DIT26F0000"
                       maxLength={24}
                       className="mt-1 w-full px-3 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded-md text-white font-mono focus:outline-none focus:border-blue-500 uppercase"
                     />
