@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Private student assessment record containing registration number, nickname, and per-subtopic scores across all 12 DFC20283 subtopics. Readable only by the student owner or verified lecturer admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "Polytechnic student registration number (e.g. 01DDT24F1001).",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Student display nickname shown on the leaderboard.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "subtopicScores": {
+          "type": "object",
+          "description": "Scores earned (0-100) for each of the 12 DFC20283 subtopic activities.",
+          "properties": {
+            "s1_1": { "type": "integer" },
+            "s1_2": { "type": "integer" },
+            "s1_3": { "type": "integer" },
+            "s2_1a": { "type": "integer" },
+            "s2_1b": { "type": "integer" },
+            "s2_2": { "type": "integer" },
+            "s3_1": { "type": "integer" },
+            "s3_2a": { "type": "integer" },
+            "s3_2b": { "type": "integer" },
+            "s4_1": { "type": "integer" },
+            "s5_1a": { "type": "integer" },
+            "s5_1b": { "type": "integer" }
+          }
+        },
+        "totalPoints": {
+          "type": "integer",
+          "description": "Accumulated points across all 12 DFC20283 subtopics (max 1200)."
+        },
+        "completedSqlIds": {
+          "type": "array",
+          "description": "Solved SQL challenge IDs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest assessment update."
+        }
+      },
+      "required": [
+        "uid",
+        "registrationNumber",
+        "nickname",
+        "email",
+        "subtopicScores",
+        "totalPoints",
+        "completedSqlIds",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Publicly visible leaderboard entry containing ONLY nickname, accumulated points, and count of completed subtopics. Contains zero PII.",
+      "type": "object",
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "description": "Student nickname.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "totalPoints": {
+          "type": "integer",
+          "description": "Total accumulated points across all 12 subtopic activities (max 1200)."
+        },
+        "subtopicsCompleted": {
+          "type": "integer",
+          "description": "Number of subtopics with points earned (0-12)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest leaderboard update."
+        }
+      },
+      "required": [
+        "nickname",
+        "totalPoints",
+        "subtopicsCompleted",
+        "updatedAt"
+      ]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Verified lecturer administrator marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/studentRecords/{userId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Private student assessment records with registration numbers and per-subtopic scores."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Leaderboard entries displaying only nickname and accumulated points."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Lecturer admin registry."
+    }
+  }
+}

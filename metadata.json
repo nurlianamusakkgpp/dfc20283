@@ -1,0 +1,6 @@
+{
+  "name": "SchemaQuest — DFC20283 Database Arena",
+  "description": "Interactive educational game for DFC20283 Database Fundamentals covering DBMS concepts, ERD modeling, Normalization (1NF-3NF), and live SQL DDL/DML.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

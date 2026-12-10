@@ -1,0 +1,264 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isLecturerEmail() {
+      return isSignedIn() && request.auth.token.email == 'nurlianamusa@puo.mypolycc.edu.my';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isLecturerEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSubtopicMap(scores) {
+      return scores is map &&
+        scores.keys().hasAll([
+          's1_1',
+          's1_2',
+          's1_3',
+          's2_1a',
+          's2_1b',
+          's2_2',
+          's3_1',
+          's3_2a',
+          's3_2b',
+          's4_1',
+          's5_1a',
+          's5_1b'
+        ]) &&
+        scores.keys().hasOnly([
+          's1_1',
+          's1_2',
+          's1_3',
+          's2_1a',
+          's2_1b',
+          's2_2',
+          's3_1',
+          's3_2a',
+          's3_2b',
+          's4_1',
+          's5_1a',
+          's5_1b'
+        ]) &&
+        scores.s1_1 is int && scores.s1_1 >= 0 && scores.s1_1 <= 100 &&
+        scores.s1_2 is int && scores.s1_2 >= 0 && scores.s1_2 <= 100 &&
+        scores.s1_3 is int && scores.s1_3 >= 0 && scores.s1_3 <= 100 &&
+        scores.s2_1a is int && scores.s2_1a >= 0 && scores.s2_1a <= 100 &&
+        scores.s2_1b is int && scores.s2_1b >= 0 && scores.s2_1b <= 100 &&
+        scores.s2_2 is int && scores.s2_2 >= 0 && scores.s2_2 <= 100 &&
+        scores.s3_1 is int && scores.s3_1 >= 0 && scores.s3_1 <= 100 &&
+        scores.s3_2a is int && scores.s3_2a >= 0 && scores.s3_2a <= 100 &&
+        scores.s3_2b is int && scores.s3_2b >= 0 && scores.s3_2b <= 100 &&
+        scores.s4_1 is int && scores.s4_1 >= 0 && scores.s4_1 <= 100 &&
+        scores.s5_1a is int && scores.s5_1a >= 0 && scores.s5_1a <= 100 &&
+        scores.s5_1b is int && scores.s5_1b >= 0 && scores.s5_1b <= 100;
+    }
+
+    function isValidSqlIdList(listVal) {
+      return listVal is list &&
+        listVal.size() <= 12 &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 32));
+    }
+
+    function isValidStudentRecord(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'registrationNumber',
+          'nickname',
+          'email',
+          'subtopicScores',
+          'totalPoints',
+          'completedSqlIds',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'registrationNumber',
+          'nickname',
+          'email',
+          'subtopicScores',
+          'totalPoints',
+          'completedSqlIds',
+          'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+        data.registrationNumber is string &&
+          data.registrationNumber.size() >= 4 &&
+          data.registrationNumber.size() <= 24 &&
+          data.registrationNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.nickname is string &&
+          data.nickname.size() >= 2 &&
+          data.nickname.size() <= 24 &&
+        data.email is string &&
+          data.email.size() >= 3 &&
+          data.email.size() <= 120 &&
+        isValidSubtopicMap(data.subtopicScores) &&
+        data.totalPoints is int &&
+          data.totalPoints >= 0 &&
+          data.totalPoints <= 1200 &&
+          data.totalPoints == (
+            data.subtopicScores.s1_1 +
+            data.subtopicScores.s1_2 +
+            data.subtopicScores.s1_3 +
+            data.subtopicScores.s2_1a +
+            data.subtopicScores.s2_1b +
+            data.subtopicScores.s2_2 +
+            data.subtopicScores.s3_1 +
+            data.subtopicScores.s3_2a +
+            data.subtopicScores.s3_2b +
+            data.subtopicScores.s4_1 +
+            data.subtopicScores.s5_1a +
+            data.subtopicScores.s5_1b
+          ) &&
+        isValidSqlIdList(data.completedSqlIds) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'nickname',
+          'totalPoints',
+          'subtopicsCompleted',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'nickname',
+          'totalPoints',
+          'subtopicsCompleted',
+          'updatedAt'
+        ]) &&
+        data.nickname is string &&
+          data.nickname.size() >= 2 &&
+          data.nickname.size() <= 24 &&
+        data.totalPoints is int &&
+          data.totalPoints >= 0 &&
+          data.totalPoints <= 1200 &&
+        data.subtopicsCompleted is int &&
+          data.subtopicsCompleted >= 0 &&
+          data.subtopicsCompleted <= 12 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminEntry(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string &&
+          data.email == 'nurlianamusa@puo.mypolycc.edu.my' &&
+          data.email.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    // Connectivity test document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Private Student Assessment Records (PII + Per-Subtopic Scores)
+    match /studentRecords/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() && request.query.limit <= 100;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidStudentRecord(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        existsAfter(/databases/$(database)/documents/leaderboard/$(userId)) &&
+        getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints;
+
+      allow update: if isValidId(userId) &&
+        isValidStudentRecord(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'registrationNumber',
+              'nickname',
+              'subtopicScores',
+              'totalPoints',
+              'completedSqlIds',
+              'updatedAt'
+            ]) &&
+            getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints
+          ) ||
+          isAdmin()
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public Leaderboard (Nickname & Accumulated Points ONLY - Zero PII)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && request.query.limit <= 100;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        existsAfter(/databases/$(database)/documents/studentRecords/$(userId)) &&
+        getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints;
+
+      allow update: if isValidId(userId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nickname',
+              'totalPoints',
+              'subtopicsCompleted',
+              'updatedAt'
+            ]) &&
+            getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints
+          ) ||
+          isAdmin()
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Lecturer Admin Registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isLecturerEmail() &&
+        isValidAdminEntry(incoming());
+      allow update, delete: if false;
+    }
+  }
+}
