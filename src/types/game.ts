@@ -32,6 +32,7 @@ export type ActivityFormat =
   | 'sql';
 
 export type SubtopicScores = Record<SubtopicKey, number>;
+export type SubtopicTimes = Record<SubtopicKey, number>;
 
 export const SUBTOPIC_KEYS: SubtopicKey[] = [
   's1_1',
@@ -48,26 +49,39 @@ export const SUBTOPIC_KEYS: SubtopicKey[] = [
   's5_1b',
 ];
 
-export const SPEED_BONUS_MAX = 25;
-
 export const MAX_SUBTOPIC_POINTS: Record<SubtopicKey, number> = {
-  s1_1: 125,
-  s1_2: 125,
-  s1_3: 125,
-  s2_1a: 125,
-  s2_1b: 125,
-  s2_2: 125,
-  s3_1: 125,
-  s3_2a: 125,
-  s3_2b: 125,
-  s4_1: 125,
-  s5_1a: 125,
-  s5_1b: 125,
+  s1_1: 100,
+  s1_2: 100,
+  s1_3: 100,
+  s2_1a: 100,
+  s2_1b: 100,
+  s2_2: 100,
+  s3_1: 100,
+  s3_2a: 100,
+  s3_2b: 100,
+  s4_1: 100,
+  s5_1a: 100,
+  s5_1b: 100,
 };
 
-export const TOTAL_MAX_COURSE_POINTS = 1500;
+export const TOTAL_MAX_COURSE_POINTS = 1200;
 
 export const EMPTY_SUBTOPIC_SCORES: SubtopicScores = {
+  s1_1: 0,
+  s1_2: 0,
+  s1_3: 0,
+  s2_1a: 0,
+  s2_1b: 0,
+  s2_2: 0,
+  s3_1: 0,
+  s3_2a: 0,
+  s3_2b: 0,
+  s4_1: 0,
+  s5_1a: 0,
+  s5_1b: 0,
+};
+
+export const EMPTY_SUBTOPIC_TIMES: SubtopicTimes = {
   s1_1: 0,
   s1_2: 0,
   s1_3: 0,
@@ -88,7 +102,9 @@ export interface StudentRecord {
   nickname: string;
   email: string;
   subtopicScores: SubtopicScores;
+  subtopicTimes: SubtopicTimes;
   totalPoints: number;
+  totalTimeSeconds: number;
   completedSqlIds: string[];
   updatedAt?: unknown;
 }
@@ -97,6 +113,7 @@ export interface LeaderboardEntry {
   uid: string;
   nickname: string;
   totalPoints: number;
+  totalTimeSeconds: number;
   subtopicsCompleted: number;
   updatedAt?: unknown;
 }

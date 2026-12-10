@@ -1,14 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Clock, Grid3X3, RotateCcw, Star, Table2, XCircle, Zap } from 'lucide-react';
-import { SUBTOPIC_ACTIVITIES } from '../../data/dfc20283Data';
+import { ArrowLeft, CheckCircle2, Clock, Grid3X3, RotateCcw, Star, Table2, XCircle } from 'lucide-react';
 import { CrosswordClue, CrosswordPuzzleConfig } from '../../types/game';
-import { ActivityScoreBreakdown, computeActivityScore, formatElapsedTime, useActivityTimer } from '../../utils/scoring';
+import { ActivityCompletionOutcome, formatElapsedTime, useActivityTimer } from '../../utils/scoring';
 import { soundFX } from '../../utils/sound';
 import { computeStars } from '../../utils/storage';
 
 interface CrosswordActivityProps {
   config: CrosswordPuzzleConfig;
-  onComplete: (pointsEarned: number) => void;
+  onComplete: (pointsEarned: number, elapsedSeconds: number) => void;
   onExit: () => void;
 }
 
@@ -33,11 +32,10 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
   const [direction, setDirection] = useState<'across' | 'down'>(config.clues[0].direction);
   const [submitted, setSubmitted] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const [finalOutcome, setFinalOutcome] = useState<ActivityCompletionOutcome | null>(null);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const wasSelectedBeforeClickRef = useRef(false);
   const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(submitted);
-  const estimatedMinutes = SUBTOPIC_ACTIVITIES[config.subtopicKey]?.estimatedMinutes || 6;
 
   const gridMap = useMemo(() => {
     const map: Record<string, CellMeta> = {};
@@ -186,17 +184,16 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
   };
 
   const handleCheckPuzzle = () => {
-    const accuracyPts = earnedPoints;
+    const points = earnedPoints;
     const elapsed = getElapsedSeconds();
-    const breakdown = computeActivityScore(accuracyPts, elapsed, estimatedMinutes);
-    setFinalScore(breakdown);
+    setFinalOutcome({ points, elapsedSeconds: elapsed });
     setSubmitted(true);
-    if (breakdown.accuracyPoints >= 70) {
+    if (points >= 70) {
       soundFX.playVictory();
     } else {
       soundFX.playCorrect();
     }
-    onComplete(breakdown.totalPoints);
+    onComplete(points, elapsed);
   };
 
   const handleRestart = () => {
@@ -204,21 +201,19 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
     setEntries({});
     setSubmitted(false);
     setShowSummary(false);
-    setFinalScore(null);
+    setFinalOutcome(null);
     resetTimer();
     setDirection(config.clues[0].direction);
     focusCell(config.clues[0].row, config.clues[0].col);
   };
 
-  const displayScore = finalScore || {
-    accuracyPoints: earnedPoints,
-    speedBonus: 0,
-    totalPoints: earnedPoints,
+  const displayOutcome = finalOutcome || {
+    points: earnedPoints,
     elapsedSeconds,
   };
 
   if (showSummary) {
-    const stars = computeStars(displayScore.totalPoints, 125);
+    const stars = computeStars(displayOutcome.points, 100);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -238,28 +233,22 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
             </p>
             <h2 className="font-display text-3xl font-bold text-slate-900">{config.title}</h2>
             <p className="text-slate-600 text-sm">
-              You solved {solvedClueCount} out of {config.clues.length} crossword clues in{' '}
-              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
-              and earned {displayScore.totalPoints} assessment points.
+              You solved {solvedClueCount} out of {config.clues.length} crossword clues, scoring{' '}
+              <strong className="font-mono text-slate-900">{displayOutcome.points}/100 points</strong> in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayOutcome.elapsedSeconds)}</strong>.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy ({solvedClueCount}/{config.clues.length})</p>
-              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {displayScore.accuracyPoints}/100
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Speed Bonus</p>
-              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
-                +{displayScore.speedBonus}/25
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="text-xs text-slate-500">Points Scored ({solvedClueCount}/{config.clues.length})</p>
               <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                {displayScore.totalPoints}/125
+                {displayOutcome.points}/100
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Time Taken</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
             </div>
           </div>
@@ -316,22 +305,16 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
           </span>
           {submitted && (
             <span className="text-slate-600">
-              Score <strong className="font-mono text-emerald-700">{displayScore.totalPoints}/125</strong>
+              Score <strong className="font-mono text-emerald-700">{displayOutcome.points}/100</strong>
             </span>
           )}
         </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
-            <Grid3X3 className="w-4 h-4" />
-            <span>{config.subtitle}</span>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-700">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Up to +25 speed bonus</span>
-          </span>
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
+          <Grid3X3 className="w-4 h-4" />
+          <span>{config.subtitle}</span>
         </div>
         <h1 className="font-display text-2xl font-bold text-slate-900">{config.title}</h1>
         <p className="text-sm text-slate-600">{config.instructions}</p>
@@ -343,7 +326,7 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
               <p className="font-semibold text-emerald-950 text-sm">
-                Crossword Graded in {formatElapsedTime(displayScore.elapsedSeconds)}: {displayScore.accuracyPoints}/100 + {displayScore.speedBonus} speed bonus = {displayScore.totalPoints}/125 pts saved
+                Crossword Graded: {displayOutcome.points}/100 pts saved · Time taken: {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
               <p className="text-xs text-emerald-800">
                 Review each letter cell below or view the full summary.

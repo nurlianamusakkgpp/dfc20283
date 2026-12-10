@@ -11,13 +11,11 @@ import {
   RotateCcw,
   Star,
   XCircle,
-  Zap,
 } from 'lucide-react';
-import { DBMS_S1_2_CONFIG, SUBTOPIC_ACTIVITIES } from '../data/dfc20283Data';
+import { DBMS_S1_2_CONFIG } from '../data/dfc20283Data';
 import { FillBlankQuestion } from '../types/game';
 import {
-  ActivityScoreBreakdown,
-  computeActivityScore,
+  ActivityCompletionOutcome,
   formatElapsedTime,
   useActivityTimer,
 } from '../utils/scoring';
@@ -25,7 +23,7 @@ import { soundFX } from '../utils/sound';
 import { computeStars } from '../utils/storage';
 
 interface DbmsMissionProps {
-  onComplete: (pointsEarned: number) => void;
+  onComplete: (pointsEarned: number, elapsedSeconds: number) => void;
   onExit: () => void;
 }
 
@@ -60,10 +58,9 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
 
   // Overall completion & score state
   const [showSummary, setShowSummary] = useState(false);
-  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const [finalOutcome, setFinalOutcome] = useState<ActivityCompletionOutcome | null>(null);
 
   const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(round2Checked);
-  const estimatedMinutes = SUBTOPIC_ACTIVITIES.s1_2?.estimatedMinutes || 6;
 
   const pairById = useMemo(
     () => Object.fromEntries(config.round2Pairs.map((p) => [p.id, p])),
@@ -169,15 +166,15 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
   const handleCheckMatches = () => {
     if (round2Checked || round2MatchedCount < config.round2Pairs.length) return;
     const elapsed = getElapsedSeconds();
-    const breakdown = computeActivityScore(combinedAccuracyPts, elapsed, estimatedMinutes);
-    setFinalScore(breakdown);
+    const points = combinedAccuracyPts;
+    setFinalOutcome({ points, elapsedSeconds: elapsed });
     setRound2Checked(true);
-    if (breakdown.accuracyPoints >= 70) {
+    if (points >= 70) {
       soundFX.playVictory();
     } else {
       soundFX.playCorrect();
     }
-    onComplete(breakdown.totalPoints);
+    onComplete(points, elapsed);
   };
 
   const handleRestart = () => {
@@ -192,19 +189,17 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
     setDragOverTargetId(null);
     setRound2Checked(false);
     setShowSummary(false);
-    setFinalScore(null);
+    setFinalOutcome(null);
     resetTimer();
   };
 
-  const displayScore = finalScore || {
-    accuracyPoints: combinedAccuracyPts,
-    speedBonus: 0,
-    totalPoints: combinedAccuracyPts,
+  const displayOutcome = finalOutcome || {
+    points: combinedAccuracyPts,
     elapsedSeconds,
   };
 
   if (showSummary) {
-    const stars = computeStars(displayScore.totalPoints, 125);
+    const stars = computeStars(displayOutcome.points, 100);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -223,33 +218,27 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
             <h2 className="font-display text-3xl font-bold text-slate-900">{config.title}</h2>
             <p className="text-slate-600 text-sm">
               You scored {round1CorrectCount}/{config.round1Questions.length} in Round 1 and{' '}
-              {round2CorrectCount}/{config.round2Pairs.length} in Round 2 in{' '}
+              {round2CorrectCount}/{config.round2Pairs.length} in Round 2, earning{' '}
+              <strong className="font-mono text-slate-900">{displayOutcome.points}/100 points</strong> in{' '}
               <strong className="font-mono text-slate-900">
-                {formatElapsedTime(displayScore.elapsedSeconds)}
-              </strong>
-              , earning {displayScore.totalPoints} assessment points.
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
+              </strong>.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
               <p className="text-xs text-slate-500">
-                Accuracy ({totalCorrectCount}/{totalItems})
+                Points Scored ({totalCorrectCount}/{totalItems})
               </p>
-              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {displayScore.accuracyPoints}/100
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Speed Bonus</p>
-              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
-                +{displayScore.speedBonus}/25
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Saved</p>
               <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                {displayScore.totalPoints}/125
+                {displayOutcome.points}/100
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Time Taken</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
             </div>
           </div>
@@ -305,7 +294,7 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
           </span>
           {round2Checked && (
             <span className="text-slate-600">
-              Score <strong className="font-mono text-emerald-700">{displayScore.totalPoints}/125</strong>
+              Score <strong className="font-mono text-emerald-700">{displayOutcome.points}/100</strong>
             </span>
           )}
         </div>
@@ -315,15 +304,9 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-blue-700">
-                <Layers className="w-4 h-4" />
-                <span>{config.subtitle}</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-amber-700">
-                <Zap className="w-3.5 h-3.5" />
-                <span>Up to +25 speed bonus</span>
-              </span>
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-blue-700">
+              <Layers className="w-4 h-4" />
+              <span>{config.subtitle}</span>
             </div>
             <h1 className="font-display text-2xl font-bold text-slate-900">{config.title}</h1>
           </div>
@@ -372,7 +355,7 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
               <p className="font-semibold text-emerald-950 text-sm">
-                Activity Completed in {formatElapsedTime(displayScore.elapsedSeconds)}: {displayScore.accuracyPoints}/100 + {displayScore.speedBonus} speed bonus = {displayScore.totalPoints}/125 pts saved
+                Activity Completed: {displayOutcome.points}/100 pts saved · Time taken: {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
               <p className="text-xs text-emerald-800">
                 Round 1: {round1CorrectCount}/10 · Round 2: {round2CorrectCount}/8. Review feedback below or open your score card.

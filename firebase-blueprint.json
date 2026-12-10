@@ -2,7 +2,7 @@
   "entities": {
     "StudentRecord": {
       "title": "StudentRecord",
-      "description": "Private student assessment record containing registration number, nickname, and per-subtopic scores across all 12 DFC20283 subtopics. Readable only by the student owner or verified lecturer admin.",
+      "description": "Private student assessment record containing registration number, nickname, per-subtopic scores (0-100), per-subtopic completion times (seconds), total points (0-1200), and total time taken (seconds). Readable only by the student owner or verified lecturer admin.",
       "type": "object",
       "properties": {
         "uid": {
@@ -14,7 +14,7 @@
         },
         "registrationNumber": {
           "type": "string",
-          "description": "Polytechnic student registration number (e.g. 01DDT24F1001).",
+          "description": "Polytechnic student registration number (e.g. 01DIT26F0000).",
           "minLength": 4,
           "maxLength": 24,
           "pattern": "^[A-Z0-9\\-]+$"
@@ -33,7 +33,25 @@
         },
         "subtopicScores": {
           "type": "object",
-          "description": "Scores earned (0-125: up to 100 accuracy + up to 25 speed bonus) for each of the 12 DFC20283 subtopic activities.",
+          "description": "Accuracy scores earned (0-100) for each of the 12 DFC20283 subtopic activities.",
+          "properties": {
+            "s1_1": { "type": "integer" },
+            "s1_2": { "type": "integer" },
+            "s1_3": { "type": "integer" },
+            "s2_1a": { "type": "integer" },
+            "s2_1b": { "type": "integer" },
+            "s2_2": { "type": "integer" },
+            "s3_1": { "type": "integer" },
+            "s3_2a": { "type": "integer" },
+            "s3_2b": { "type": "integer" },
+            "s4_1": { "type": "integer" },
+            "s5_1a": { "type": "integer" },
+            "s5_1b": { "type": "integer" }
+          }
+        },
+        "subtopicTimes": {
+          "type": "object",
+          "description": "Time taken in seconds (0-86400) for the best recorded attempt on each of the 12 DFC20283 subtopic activities.",
           "properties": {
             "s1_1": { "type": "integer" },
             "s1_2": { "type": "integer" },
@@ -51,7 +69,11 @@
         },
         "totalPoints": {
           "type": "integer",
-          "description": "Accumulated points across all 12 DFC20283 subtopics (max 1500)."
+          "description": "Accumulated points across all 12 DFC20283 subtopics (max 1200)."
+        },
+        "totalTimeSeconds": {
+          "type": "integer",
+          "description": "Total accumulated time taken in seconds across all recorded subtopic activities."
         },
         "completedSqlIds": {
           "type": "array",
@@ -69,14 +91,16 @@
         "nickname",
         "email",
         "subtopicScores",
+        "subtopicTimes",
         "totalPoints",
+        "totalTimeSeconds",
         "completedSqlIds",
         "updatedAt"
       ]
     },
     "LeaderboardEntry": {
       "title": "LeaderboardEntry",
-      "description": "Publicly visible leaderboard entry containing ONLY nickname, accumulated points, and count of completed subtopics. Contains zero PII.",
+      "description": "Publicly visible leaderboard entry containing ONLY nickname, accumulated points, total time taken (seconds), and count of completed subtopics. Contains zero PII.",
       "type": "object",
       "properties": {
         "nickname": {
@@ -87,7 +111,11 @@
         },
         "totalPoints": {
           "type": "integer",
-          "description": "Total accumulated points across all 12 subtopic activities (max 1500)."
+          "description": "Total accumulated accuracy points across all 12 subtopic activities (max 1200)."
+        },
+        "totalTimeSeconds": {
+          "type": "integer",
+          "description": "Total time taken in seconds across all recorded subtopic activities (used to break point ties)."
         },
         "subtopicsCompleted": {
           "type": "integer",
@@ -102,6 +130,7 @@
       "required": [
         "nickname",
         "totalPoints",
+        "totalTimeSeconds",
         "subtopicsCompleted",
         "updatedAt"
       ]
@@ -127,11 +156,11 @@
   "firestore": {
     "/studentRecords/{userId}": {
       "schema": { "$ref": "#/entities/StudentRecord" },
-      "description": "Private student assessment records with registration numbers and per-subtopic scores."
+      "description": "Private student assessment records with registration numbers, per-subtopic scores, and per-subtopic times."
     },
     "/leaderboard/{userId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
-      "description": "Leaderboard entries displaying only nickname and accumulated points."
+      "description": "Leaderboard entries displaying only nickname, accumulated points, and total time taken."
     },
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminEntry" },

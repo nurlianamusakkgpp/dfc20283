@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { SUBTOPIC_LIST } from '../data/dfc20283Data';
 import {
+  compareLeaderboardRank,
+  countCompletedSubtopics,
   deleteStudentAssessmentEntry,
   fetchAllStudentRecordsForLecturer,
 } from '../services/firestoreService';
@@ -17,6 +19,7 @@ import {
   StudentRecord,
   TOTAL_MAX_COURSE_POINTS,
 } from '../types/game';
+import { formatElapsedTime } from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 
 interface LecturerBackendProps {
@@ -28,7 +31,7 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'total' | 'reg'>('total');
+  const [sortBy, setSortBy] = useState<'total' | 'time' | 'reg'>('total');
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
 
   const loadRecords = async () => {
@@ -61,12 +64,39 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
       if (sortBy === 'reg') {
         return a.registrationNumber.localeCompare(b.registrationNumber);
       }
-      return b.totalPoints - a.totalPoints;
+      if (sortBy === 'time') {
+        const timeA = a.totalTimeSeconds > 0 ? a.totalTimeSeconds : Number.MAX_SAFE_INTEGER;
+        const timeB = b.totalTimeSeconds > 0 ? b.totalTimeSeconds : Number.MAX_SAFE_INTEGER;
+        if (timeA !== timeB) return timeA - timeB;
+        return b.totalPoints - a.totalPoints;
+      }
+      return compareLeaderboardRank(
+        {
+          totalPoints: a.totalPoints,
+          totalTimeSeconds: a.totalTimeSeconds,
+          subtopicsCompleted: countCompletedSubtopics(a.subtopicScores),
+          nickname: a.nickname,
+        },
+        {
+          totalPoints: b.totalPoints,
+          totalTimeSeconds: b.totalTimeSeconds,
+          subtopicsCompleted: countCompletedSubtopics(b.subtopicScores),
+          nickname: b.nickname,
+        }
+      );
     });
 
   const avgPoints =
     records.length > 0
       ? Math.round(records.reduce((s, r) => s + r.totalPoints, 0) / records.length)
+      : 0;
+
+  const timedRecords = records.filter((r) => r.totalTimeSeconds > 0);
+  const avgTimeSeconds =
+    timedRecords.length > 0
+      ? Math.round(
+          timedRecords.reduce((s, r) => s + r.totalTimeSeconds, 0) / timedRecords.length
+        )
       : 0;
 
   const avgPct = Math.round((avgPoints / TOTAL_MAX_COURSE_POINTS) * 100);
@@ -77,8 +107,15 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
       'RegistrationNumber',
       'Nickname',
       'Email',
-      ...SUBTOPIC_LIST.map((s) => `${s.code}_${s.shortLabel.replace(/[^A-Za-z0-9]/g, '')}_${s.maxPoints}`),
+      ...SUBTOPIC_LIST.map(
+        (s) => `${s.code}_${s.shortLabel.replace(/[^A-Za-z0-9]/g, '')}_${s.maxPoints}`
+      ),
+      ...SUBTOPIC_LIST.map(
+        (s) => `${s.code}_${s.shortLabel.replace(/[^A-Za-z0-9]/g, '')}_TimeSec`
+      ),
       `TotalPoints_${TOTAL_MAX_COURSE_POINTS}`,
+      'TotalTimeSeconds',
+      'TotalTime',
       'Percentage',
     ];
     const escapeCsv = (val: string | number) => {
@@ -92,7 +129,10 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
         r.nickname,
         r.email,
         ...SUBTOPIC_LIST.map((s) => r.subtopicScores[s.key] || 0),
+        ...SUBTOPIC_LIST.map((s) => r.subtopicTimes?.[s.key] || 0),
         r.totalPoints,
+        r.totalTimeSeconds || 0,
+        r.totalTimeSeconds > 0 ? formatElapsedTime(r.totalTimeSeconds) : '00:00',
         `${pct}%`,
       ]
         .map(escapeCsv)
@@ -170,10 +210,10 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
               DFC20283 Subtopic Scoreboard
             </h1>
             <p className="text-sm text-slate-300">
-              View student registration numbers and itemized scores across all 12 subtopic activities (125 pts max per subtopic: 100 accuracy + 25 speed bonus).
+              View student registration numbers, itemized subtopic scores (100 pts max per subtopic · 1,200 pts total), and separate total completion times. Ties in total points rank by lowest total time.
             </p>
           </div>
-          <div className="flex items-center gap-6 tabular-nums">
+          <div className="flex flex-wrap items-center gap-6 tabular-nums">
             <div>
               <p className="text-xs text-slate-400">Students</p>
               <p className="font-mono text-2xl font-bold text-white inline-flex items-center gap-1.5">
@@ -182,9 +222,15 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-400">Class Avg</p>
+              <p className="text-xs text-slate-400">Class Avg Points</p>
               <p className="font-mono text-2xl font-bold text-emerald-400">
                 {avgPoints} <span className="text-xs font-normal text-slate-400">({avgPct}%)</span>
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-400">Class Avg Time</p>
+              <p className="font-mono text-2xl font-bold text-amber-300">
+                {avgTimeSeconds > 0 ? formatElapsedTime(avgTimeSeconds) : '—'}
               </p>
             </div>
           </div>
@@ -232,18 +278,29 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={() => setSortBy('total')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
               sortBy === 'total'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Sort by Total Points
+            Sort by Rank (Pts / Time)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSortBy('time')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
+              sortBy === 'time'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Sort by Lowest Time
           </button>
           <button
             type="button"
             onClick={() => setSortBy('reg')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
               sortBy === 'reg'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -282,7 +339,8 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
                       {col.code}
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-right whitespace-nowrap">Total</th>
+                  <th className="px-4 py-3 text-right whitespace-nowrap">Total Pts</th>
+                  <th className="px-4 py-3 text-right whitespace-nowrap">Total Time</th>
                   <th className="px-3 py-3 text-right whitespace-nowrap">%</th>
                   <th className="px-3 py-3 text-right whitespace-nowrap">Action</th>
                 </tr>
@@ -300,9 +358,15 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
                       </td>
                       {SUBTOPIC_LIST.map((col) => {
                         const val = rec.subtopicScores[col.key] || 0;
+                        const tSec = rec.subtopicTimes?.[col.key] || 0;
                         return (
                           <td
                             key={col.key}
+                            title={
+                              tSec > 0
+                                ? `${col.title}: ${val}/${col.maxPoints} pts in ${formatElapsedTime(tSec)}`
+                                : `${col.title}: ${val}/${col.maxPoints} pts`
+                            }
                             className={`px-2.5 py-3 text-right whitespace-nowrap ${
                               val > 0 ? 'text-slate-900' : 'text-slate-300'
                             }`}
@@ -313,6 +377,11 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
                       })}
                       <td className="px-4 py-3 text-right font-bold text-blue-700 whitespace-nowrap">
                         {rec.totalPoints}
+                      </td>
+                      <td className="px-4 py-3 text-right text-slate-700 whitespace-nowrap">
+                        {rec.totalTimeSeconds > 0
+                          ? formatElapsedTime(rec.totalTimeSeconds)
+                          : '—'}
                       </td>
                       <td className="px-3 py-3 text-right text-emerald-700 font-semibold whitespace-nowrap">
                         {pct}%

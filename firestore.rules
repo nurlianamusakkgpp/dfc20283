@@ -69,18 +69,62 @@ service cloud.firestore {
           's5_1a',
           's5_1b'
         ]) &&
-        scores.s1_1 is int && scores.s1_1 >= 0 && scores.s1_1 <= 125 &&
-        scores.s1_2 is int && scores.s1_2 >= 0 && scores.s1_2 <= 125 &&
-        scores.s1_3 is int && scores.s1_3 >= 0 && scores.s1_3 <= 125 &&
-        scores.s2_1a is int && scores.s2_1a >= 0 && scores.s2_1a <= 125 &&
-        scores.s2_1b is int && scores.s2_1b >= 0 && scores.s2_1b <= 125 &&
-        scores.s2_2 is int && scores.s2_2 >= 0 && scores.s2_2 <= 125 &&
-        scores.s3_1 is int && scores.s3_1 >= 0 && scores.s3_1 <= 125 &&
-        scores.s3_2a is int && scores.s3_2a >= 0 && scores.s3_2a <= 125 &&
-        scores.s3_2b is int && scores.s3_2b >= 0 && scores.s3_2b <= 125 &&
-        scores.s4_1 is int && scores.s4_1 >= 0 && scores.s4_1 <= 125 &&
-        scores.s5_1a is int && scores.s5_1a >= 0 && scores.s5_1a <= 125 &&
-        scores.s5_1b is int && scores.s5_1b >= 0 && scores.s5_1b <= 125;
+        scores.s1_1 is int && scores.s1_1 >= 0 && scores.s1_1 <= 100 &&
+        scores.s1_2 is int && scores.s1_2 >= 0 && scores.s1_2 <= 100 &&
+        scores.s1_3 is int && scores.s1_3 >= 0 && scores.s1_3 <= 100 &&
+        scores.s2_1a is int && scores.s2_1a >= 0 && scores.s2_1a <= 100 &&
+        scores.s2_1b is int && scores.s2_1b >= 0 && scores.s2_1b <= 100 &&
+        scores.s2_2 is int && scores.s2_2 >= 0 && scores.s2_2 <= 100 &&
+        scores.s3_1 is int && scores.s3_1 >= 0 && scores.s3_1 <= 100 &&
+        scores.s3_2a is int && scores.s3_2a >= 0 && scores.s3_2a <= 100 &&
+        scores.s3_2b is int && scores.s3_2b >= 0 && scores.s3_2b <= 100 &&
+        scores.s4_1 is int && scores.s4_1 >= 0 && scores.s4_1 <= 100 &&
+        scores.s5_1a is int && scores.s5_1a >= 0 && scores.s5_1a <= 100 &&
+        scores.s5_1b is int && scores.s5_1b >= 0 && scores.s5_1b <= 100;
+    }
+
+    function isValidSubtopicTimeMap(times) {
+      return times is map &&
+        times.keys().hasAll([
+          's1_1',
+          's1_2',
+          's1_3',
+          's2_1a',
+          's2_1b',
+          's2_2',
+          's3_1',
+          's3_2a',
+          's3_2b',
+          's4_1',
+          's5_1a',
+          's5_1b'
+        ]) &&
+        times.keys().hasOnly([
+          's1_1',
+          's1_2',
+          's1_3',
+          's2_1a',
+          's2_1b',
+          's2_2',
+          's3_1',
+          's3_2a',
+          's3_2b',
+          's4_1',
+          's5_1a',
+          's5_1b'
+        ]) &&
+        times.s1_1 is int && times.s1_1 >= 0 && times.s1_1 <= 86400 &&
+        times.s1_2 is int && times.s1_2 >= 0 && times.s1_2 <= 86400 &&
+        times.s1_3 is int && times.s1_3 >= 0 && times.s1_3 <= 86400 &&
+        times.s2_1a is int && times.s2_1a >= 0 && times.s2_1a <= 86400 &&
+        times.s2_1b is int && times.s2_1b >= 0 && times.s2_1b <= 86400 &&
+        times.s2_2 is int && times.s2_2 >= 0 && times.s2_2 <= 86400 &&
+        times.s3_1 is int && times.s3_1 >= 0 && times.s3_1 <= 86400 &&
+        times.s3_2a is int && times.s3_2a >= 0 && times.s3_2a <= 86400 &&
+        times.s3_2b is int && times.s3_2b >= 0 && times.s3_2b <= 86400 &&
+        times.s4_1 is int && times.s4_1 >= 0 && times.s4_1 <= 86400 &&
+        times.s5_1a is int && times.s5_1a >= 0 && times.s5_1a <= 86400 &&
+        times.s5_1b is int && times.s5_1b >= 0 && times.s5_1b <= 86400;
     }
 
     function isValidSqlIdList(listVal) {
@@ -96,7 +140,9 @@ service cloud.firestore {
           'nickname',
           'email',
           'subtopicScores',
+          'subtopicTimes',
           'totalPoints',
+          'totalTimeSeconds',
           'completedSqlIds',
           'updatedAt'
         ]) &&
@@ -106,7 +152,9 @@ service cloud.firestore {
           'nickname',
           'email',
           'subtopicScores',
+          'subtopicTimes',
           'totalPoints',
+          'totalTimeSeconds',
           'completedSqlIds',
           'updatedAt'
         ]) &&
@@ -122,9 +170,10 @@ service cloud.firestore {
           data.email.size() >= 3 &&
           data.email.size() <= 120 &&
         isValidSubtopicMap(data.subtopicScores) &&
+        isValidSubtopicTimeMap(data.subtopicTimes) &&
         data.totalPoints is int &&
           data.totalPoints >= 0 &&
-          data.totalPoints <= 1500 &&
+          data.totalPoints <= 1200 &&
           data.totalPoints == (
             data.subtopicScores.s1_1 +
             data.subtopicScores.s1_2 +
@@ -139,6 +188,23 @@ service cloud.firestore {
             data.subtopicScores.s5_1a +
             data.subtopicScores.s5_1b
           ) &&
+        data.totalTimeSeconds is int &&
+          data.totalTimeSeconds >= 0 &&
+          data.totalTimeSeconds <= 1036800 &&
+          data.totalTimeSeconds == (
+            data.subtopicTimes.s1_1 +
+            data.subtopicTimes.s1_2 +
+            data.subtopicTimes.s1_3 +
+            data.subtopicTimes.s2_1a +
+            data.subtopicTimes.s2_1b +
+            data.subtopicTimes.s2_2 +
+            data.subtopicTimes.s3_1 +
+            data.subtopicTimes.s3_2a +
+            data.subtopicTimes.s3_2b +
+            data.subtopicTimes.s4_1 +
+            data.subtopicTimes.s5_1a +
+            data.subtopicTimes.s5_1b
+          ) &&
         isValidSqlIdList(data.completedSqlIds) &&
         data.updatedAt is timestamp &&
         data.updatedAt == request.time;
@@ -148,12 +214,14 @@ service cloud.firestore {
       return data.keys().hasAll([
           'nickname',
           'totalPoints',
+          'totalTimeSeconds',
           'subtopicsCompleted',
           'updatedAt'
         ]) &&
         data.keys().hasOnly([
           'nickname',
           'totalPoints',
+          'totalTimeSeconds',
           'subtopicsCompleted',
           'updatedAt'
         ]) &&
@@ -162,7 +230,10 @@ service cloud.firestore {
           data.nickname.size() <= 24 &&
         data.totalPoints is int &&
           data.totalPoints >= 0 &&
-          data.totalPoints <= 1500 &&
+          data.totalPoints <= 1200 &&
+        data.totalTimeSeconds is int &&
+          data.totalTimeSeconds >= 0 &&
+          data.totalTimeSeconds <= 1036800 &&
         data.subtopicsCompleted is int &&
           data.subtopicsCompleted >= 0 &&
           data.subtopicsCompleted <= 12 &&
@@ -185,7 +256,7 @@ service cloud.firestore {
       allow get: if true;
     }
 
-    // Private Student Assessment Records (PII + Per-Subtopic Scores)
+    // Private Student Assessment Records (PII + Per-Subtopic Scores & Times)
     match /studentRecords/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin() && request.query.limit <= 100;
@@ -195,7 +266,8 @@ service cloud.firestore {
         isValidStudentRecord(incoming(), userId) &&
         incoming().email == request.auth.token.email &&
         existsAfter(/databases/$(database)/documents/leaderboard/$(userId)) &&
-        getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints;
+        getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints &&
+        getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalTimeSeconds == incoming().totalTimeSeconds;
 
       allow update: if isValidId(userId) &&
         isValidStudentRecord(incoming(), userId) &&
@@ -208,11 +280,14 @@ service cloud.firestore {
               'registrationNumber',
               'nickname',
               'subtopicScores',
+              'subtopicTimes',
               'totalPoints',
+              'totalTimeSeconds',
               'completedSqlIds',
               'updatedAt'
             ]) &&
-            getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints
+            getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalPoints == incoming().totalPoints &&
+            getAfter(/databases/$(database)/documents/leaderboard/$(userId)).data.totalTimeSeconds == incoming().totalTimeSeconds
           ) ||
           isAdmin()
         );
@@ -220,7 +295,7 @@ service cloud.firestore {
       allow delete: if isValidId(userId) && isAdmin();
     }
 
-    // Public Leaderboard (Nickname & Accumulated Points ONLY - Zero PII)
+    // Public Leaderboard (Nickname, Accumulated Points & Total Time ONLY - Zero PII)
     match /leaderboard/{userId} {
       allow get: if isValidId(userId) && isSignedIn();
       allow list: if isSignedIn() && request.query.limit <= 100;
@@ -229,7 +304,8 @@ service cloud.firestore {
         isOwner(userId) &&
         isValidLeaderboardEntry(incoming()) &&
         existsAfter(/databases/$(database)/documents/studentRecords/$(userId)) &&
-        getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints;
+        getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints &&
+        getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalTimeSeconds == incoming().totalTimeSeconds;
 
       allow update: if isValidId(userId) &&
         isValidLeaderboardEntry(incoming()) &&
@@ -239,10 +315,12 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly([
               'nickname',
               'totalPoints',
+              'totalTimeSeconds',
               'subtopicsCompleted',
               'updatedAt'
             ]) &&
-            getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints
+            getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalPoints == incoming().totalPoints &&
+            getAfter(/databases/$(database)/documents/studentRecords/$(userId)).data.totalTimeSeconds == incoming().totalTimeSeconds
           ) ||
           isAdmin()
         );

@@ -1,64 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { SPEED_BONUS_MAX } from '../types/game';
 
-export interface ActivityScoreBreakdown {
-  accuracyPoints: number;
-  speedBonus: number;
-  totalPoints: number;
+export interface ActivityCompletionOutcome {
+  points: number;
   elapsedSeconds: number;
-}
-
-/**
- * Computes an additional speed bonus (0..25 pts) based on completion time and accuracy.
- * Requires at least 40% accuracy so rushing with blind guesses cannot farm speed points.
- */
-export function computeSpeedBonus(
-  accuracyPoints: number,
-  elapsedSeconds: number,
-  estimatedMinutes: number
-): number {
-  const clampedAcc = Math.max(0, Math.min(100, Math.round(accuracyPoints)));
-  if (clampedAcc < 40) return 0;
-
-  const targetSeconds = Math.max(60, estimatedMinutes * 60);
-  const fastThreshold = targetSeconds * 0.35;
-  const cutoffSeconds = targetSeconds * 1.5;
-
-  let timeFactor = 0;
-  if (elapsedSeconds <= fastThreshold) {
-    timeFactor = 1;
-  } else if (elapsedSeconds < cutoffSeconds) {
-    timeFactor = Math.max(
-      0,
-      1 - (elapsedSeconds - fastThreshold) / (cutoffSeconds - fastThreshold)
-    );
-  }
-
-  return Math.min(
-    SPEED_BONUS_MAX,
-    Math.max(0, Math.round(SPEED_BONUS_MAX * timeFactor * (clampedAcc / 100)))
-  );
-}
-
-export function computeActivityScore(
-  accuracyPoints: number,
-  elapsedSeconds: number,
-  estimatedMinutes: number
-): ActivityScoreBreakdown {
-  const cleanAcc = Math.max(0, Math.min(100, Math.round(accuracyPoints)));
-  const speedBonus = computeSpeedBonus(cleanAcc, elapsedSeconds, estimatedMinutes);
-  return {
-    accuracyPoints: cleanAcc,
-    speedBonus,
-    totalPoints: Math.min(100 + SPEED_BONUS_MAX, cleanAcc + speedBonus),
-    elapsedSeconds,
-  };
 }
 
 export function formatElapsedTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(safe / 60);
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
   const secs = safe % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 

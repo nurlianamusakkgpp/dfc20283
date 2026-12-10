@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Medal, ShieldCheck, Trophy } from 'lucide-react';
 import { subscribeToLeaderboard } from '../services/firestoreService';
 import { LeaderboardEntry, TOTAL_MAX_COURSE_POINTS } from '../types/game';
+import { formatElapsedTime } from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 
 interface LeaderboardViewProps {
@@ -52,7 +53,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
         <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Nicknames & accumulated points only</span>
+          <span>Nicknames, total points &amp; total time only</span>
         </span>
       </div>
 
@@ -63,15 +64,27 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             Course Leaderboard
           </h1>
           <p className="text-sm text-slate-300">
-            Points accumulate automatically from your best combined accuracy and speed bonus score in every subtopic activity.
+            Ranked by highest total points; students with tied points are ranked by lowest total time taken.
           </p>
         </div>
 
-        <div className="bg-slate-800 border border-slate-700 rounded-xl px-5 py-3 text-right">
-          <p className="text-xs text-slate-400">Your Current Rank</p>
-          <p className="font-mono text-2xl font-bold text-amber-400 tabular-nums">
-            {myRankIndex >= 0 ? `#${myRankIndex + 1}` : '-'}
-          </p>
+        <div className="flex items-center gap-4">
+          {myRankIndex >= 0 && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-right">
+              <p className="text-xs text-slate-400">Your Total Time</p>
+              <p className="font-mono text-xl font-bold text-slate-100 tabular-nums">
+                {entries[myRankIndex].totalTimeSeconds > 0
+                  ? formatElapsedTime(entries[myRankIndex].totalTimeSeconds)
+                  : '—'}
+              </p>
+            </div>
+          )}
+          <div className="bg-slate-800 border border-slate-700 rounded-xl px-5 py-3 text-right">
+            <p className="text-xs text-slate-400">Your Current Rank</p>
+            <p className="font-mono text-2xl font-bold text-amber-400 tabular-nums">
+              {myRankIndex >= 0 ? `#${myRankIndex + 1}` : '-'}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -98,7 +111,8 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   <th className="px-5 py-3.5 w-20">Rank</th>
                   <th className="px-5 py-3.5">Nickname</th>
                   <th className="px-5 py-3.5 text-right">Subtopics</th>
-                  <th className="px-5 py-3.5 text-right">Accumulated Points</th>
+                  <th className="px-5 py-3.5 text-right">Total Time</th>
+                  <th className="px-5 py-3.5 text-right">Total Points</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 tabular-nums">
@@ -135,8 +149,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                       <td className="px-5 py-3.5 text-right font-mono text-slate-600">
                         {entry.subtopicsCompleted} / 12
                       </td>
+                      <td className="px-5 py-3.5 text-right font-mono text-slate-700">
+                        {entry.totalTimeSeconds > 0
+                          ? formatElapsedTime(entry.totalTimeSeconds)
+                          : '—'}
+                      </td>
                       <td className="px-5 py-3.5 text-right font-mono font-bold text-slate-900">
-                        {entry.totalPoints} <span className="text-xs font-normal text-slate-400">/ {TOTAL_MAX_COURSE_POINTS}</span>
+                        {entry.totalPoints}{' '}
+                        <span className="text-xs font-normal text-slate-400">
+                          / {TOTAL_MAX_COURSE_POINTS}
+                        </span>
                       </td>
                     </tr>
                   );

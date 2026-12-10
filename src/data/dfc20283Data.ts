@@ -72,7 +72,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 1 · Fundamentals of DBMS',
     format: 'crossword',
     formatLabel: 'Crossword Puzzle',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Solve the Concept of Database crossword covering Data, Information, Sharing, Security, Backup, Integrity, Efficiency, and Usability.',
     estimatedMinutes: 6,
@@ -86,7 +86,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 1 · Fundamentals of DBMS',
     format: 'triage',
     formatLabel: 'Blanks + Matching',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Complete Round 1 (Fill in the Blanks) and Round 2 (Drag & Drop Term Matching) covering DBMS fundamentals, file pitfalls, and architectures.',
     estimatedMinutes: 6,
@@ -100,7 +100,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 1 · Fundamentals of DBMS',
     format: 'fill-blank',
     formatLabel: 'Fill in the Blank',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Complete prompts on Hierarchical/Network/Relational/NoSQL models, Three-Schema levels, Client-Server tiers, and DBMS users.',
     estimatedMinutes: 6,
@@ -114,7 +114,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 2 · Relational Data Model',
     format: 'crossword',
     formatLabel: 'Crossword Puzzle',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Solve the Customer relation crossword puzzle covering degree, domain, tuple, unique primary keys, and relational vocabulary.',
     estimatedMinutes: 7,
@@ -128,7 +128,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 2 · Relational Data Model',
     format: 'drag-drop',
     formatLabel: 'Drag & Drop',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Classify the 6 relational table properties, Candidate/Primary/Foreign/Composite keys, and Referential Integrity delete rules.',
     estimatedMinutes: 6,
@@ -142,7 +142,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 2 · Relational Data Model',
     format: 'fill-blank',
     formatLabel: 'Fill in the Blank',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Write and evaluate Relational Algebra expressions using σ, π, ∪, ∩, −, ×, and ⋈ against the Sailors S1/S2 & Reserves R1 tables.',
     estimatedMinutes: 8,
@@ -156,7 +156,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 3 · Normalization & ERD',
     format: 'normalization',
     formatLabel: 'Schema Lab (1NF–3NF)',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Flatten repeating groups into 1NF, strip partial dependencies for 2NF, and isolate transitive dependencies into 3NF.',
     estimatedMinutes: 8,
@@ -170,7 +170,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 3 · Normalization & ERD',
     format: 'mcq',
     formatLabel: 'Multiple Choice',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Identify Weak Entities, Composite, Derived, Multi-valued, and Descriptive Relationship attributes using live ERD diagram exhibits.',
     estimatedMinutes: 6,
@@ -184,7 +184,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 3 · Normalization & ERD',
     format: 'erd',
     formatLabel: 'ERD Studio',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Assign PK/FK roles, configure Crow’s Foot cardinality (1:1, 1:M, M:N), and select relationship verbs for campus business rules.',
     estimatedMinutes: 7,
@@ -198,7 +198,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 4 · Structured Query Language',
     format: 'sql',
     formatLabel: 'SQL Query Forge',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Write and run real SELECT, GROUP BY, JOIN, UPDATE, CREATE TABLE, and ALTER TABLE queries with instant result verification.',
     estimatedMinutes: 10,
@@ -212,7 +212,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 5 · Transaction Management',
     format: 'mcq',
     formatLabel: 'Multiple Choice',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Diagnose ACID properties, TPS types, Lost Update vs. Dirty Read vs. Inconsistent Retrieval, Lock Granularity, 2PL, and Deadlocks.',
     estimatedMinutes: 7,
@@ -226,7 +226,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicTitle: 'Topic 5 · Transaction Management',
     format: 'fill-blank',
     formatLabel: 'Crash Timeline Lab',
-    maxPoints: 125,
+    maxPoints: 100,
     summary:
       'Apply Write-Ahead Logging (WAL), Checkpoints, and UNDO/REDO recovery actions across transactions T1–T5 after a system crash.',
     estimatedMinutes: 7,
@@ -381,7 +381,7 @@ export const DBMS_S1_2_CONFIG: DbmsTwoRoundConfig = {
   subtopicKey: 's1_2',
   code: '1.2',
   title: 'Topic 1.2 DBMS Concept',
-  subtitle: '2-Round Activity · Fill in the Blanks & Drag-and-Drop Matching (100 pts + 25 speed)',
+  subtitle: '2-Round Activity · Fill in the Blanks & Drag-and-Drop Matching (100 pts)',
   wordBank: [
     'DBMS',
     'backup',

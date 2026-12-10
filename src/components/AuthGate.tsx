@@ -82,7 +82,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <div className="flex items-start gap-2.5">
               <Award className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-white">12 Subtopic Activities:</strong> Earn up to 1,500 accumulated points (100 accuracy + 25 speed bonus per subtopic) across all 5 DFC20283 syllabus topics.
+                <strong className="text-white">12 Subtopic Activities:</strong> Earn up to 1,200 accumulated points (100 points per subtopic) across all 5 DFC20283 syllabus topics, with tied scores ranked by lowest total completion time.
               </span>
             </div>
             <div className="flex items-start gap-2.5">

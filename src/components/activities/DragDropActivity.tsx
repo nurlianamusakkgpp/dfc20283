@@ -8,17 +8,15 @@ import {
   RotateCcw,
   Star,
   XCircle,
-  Zap,
 } from 'lucide-react';
-import { SUBTOPIC_ACTIVITIES } from '../../data/dfc20283Data';
 import { DragDropDeck } from '../../types/game';
-import { ActivityScoreBreakdown, computeActivityScore, formatElapsedTime, useActivityTimer } from '../../utils/scoring';
+import { ActivityCompletionOutcome, formatElapsedTime, useActivityTimer } from '../../utils/scoring';
 import { soundFX } from '../../utils/sound';
 import { computeStars } from '../../utils/storage';
 
 interface DragDropActivityProps {
   deck: DragDropDeck;
-  onComplete: (pointsEarned: number) => void;
+  onComplete: (pointsEarned: number, elapsedSeconds: number) => void;
   onExit: () => void;
 }
 
@@ -32,9 +30,8 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const [finalOutcome, setFinalOutcome] = useState<ActivityCompletionOutcome | null>(null);
   const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(submitted);
-  const estimatedMinutes = SUBTOPIC_ACTIVITIES[deck.subtopicKey]?.estimatedMinutes || 6;
 
   const unplacedItems = deck.items.filter((item) => !placements[item.id]);
   const placedCount = Object.keys(placements).length;
@@ -64,15 +61,15 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
   const handleSubmit = () => {
     if (placedCount < deck.items.length || submitted) return;
     const elapsed = getElapsedSeconds();
-    const breakdown = computeActivityScore(earnedPoints, elapsed, estimatedMinutes);
-    setFinalScore(breakdown);
+    const points = earnedPoints;
+    setFinalOutcome({ points, elapsedSeconds: elapsed });
     setSubmitted(true);
-    if (breakdown.accuracyPoints >= 70) {
+    if (points >= 70) {
       soundFX.playVictory();
     } else {
       soundFX.playCorrect();
     }
-    onComplete(breakdown.totalPoints);
+    onComplete(points, elapsed);
   };
 
   const handleRestart = () => {
@@ -82,19 +79,17 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
     setDraggedItemId(null);
     setSubmitted(false);
     setShowSummary(false);
-    setFinalScore(null);
+    setFinalOutcome(null);
     resetTimer();
   };
 
-  const displayScore = finalScore || {
-    accuracyPoints: earnedPoints,
-    speedBonus: 0,
-    totalPoints: earnedPoints,
+  const displayOutcome = finalOutcome || {
+    points: earnedPoints,
     elapsedSeconds,
   };
 
   if (showSummary) {
-    const stars = computeStars(displayScore.totalPoints, 125);
+    const stars = computeStars(displayOutcome.points, 100);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -114,28 +109,22 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
             </p>
             <h2 className="font-display text-3xl font-bold text-slate-900">{deck.title}</h2>
             <p className="text-slate-600 text-sm">
-              You sorted {correctCount} out of {deck.items.length} cards in{' '}
-              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
-              and earned {displayScore.totalPoints} assessment points.
+              You sorted {correctCount} out of {deck.items.length} cards, scoring{' '}
+              <strong className="font-mono text-slate-900">{displayOutcome.points}/100 points</strong> in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayOutcome.elapsedSeconds)}</strong>.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy ({correctCount}/{deck.items.length})</p>
-              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {displayScore.accuracyPoints}/100
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Speed Bonus</p>
-              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
-                +{displayScore.speedBonus}/25
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="text-xs text-slate-500">Points Scored ({correctCount}/{deck.items.length})</p>
               <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                {displayScore.totalPoints}/125
+                {displayOutcome.points}/100
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Time Taken</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
             </div>
           </div>
@@ -189,22 +178,16 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
           </span>
           {submitted && (
             <span className="text-slate-600">
-              Score <strong className="font-mono text-emerald-700">{displayScore.totalPoints}/125</strong>
+              Score <strong className="font-mono text-emerald-700">{displayOutcome.points}/100</strong>
             </span>
           )}
         </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
-            <Layers className="w-4 h-4" />
-            <span>{deck.subtitle}</span>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-700">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Up to +25 speed bonus</span>
-          </span>
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
+          <Layers className="w-4 h-4" />
+          <span>{deck.subtitle}</span>
         </div>
         <h1 className="font-display text-2xl font-bold text-slate-900">{deck.title}</h1>
         <p className="text-sm text-slate-600">{deck.instructions}</p>
@@ -216,7 +199,7 @@ export const DragDropActivity: React.FC<DragDropActivityProps> = ({
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
               <p className="font-semibold text-emerald-950 text-sm">
-                Sorting Graded in {formatElapsedTime(displayScore.elapsedSeconds)}: {displayScore.accuracyPoints}/100 + {displayScore.speedBonus} speed bonus = {displayScore.totalPoints}/125 pts saved
+                Sorting Graded: {displayOutcome.points}/100 pts saved · Time taken: {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
               <p className="text-xs text-emerald-800">
                 Inspect each bucket below for concept explanations, then view your score card.

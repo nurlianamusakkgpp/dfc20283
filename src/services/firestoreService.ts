@@ -21,13 +21,17 @@ import {
 } from '../firebase';
 import {
   EMPTY_SUBTOPIC_SCORES,
+  EMPTY_SUBTOPIC_TIMES,
   LeaderboardEntry,
   MAX_SUBTOPIC_POINTS,
   SUBTOPIC_KEYS,
   StudentRecord,
   SubtopicKey,
   SubtopicScores,
+  SubtopicTimes,
 } from '../types/game';
+
+const MAX_SUBTOPIC_TIME_SECONDS = 86400;
 
 export function normalizeSubtopicScores(raw?: Partial<Record<string, unknown>>): SubtopicScores {
   const normalized: SubtopicScores = { ...EMPTY_SUBTOPIC_SCORES };
@@ -41,8 +45,24 @@ export function normalizeSubtopicScores(raw?: Partial<Record<string, unknown>>):
   return normalized;
 }
 
+export function normalizeSubtopicTimes(raw?: Partial<Record<string, unknown>>): SubtopicTimes {
+  const normalized: SubtopicTimes = { ...EMPTY_SUBTOPIC_TIMES };
+  if (!raw) return normalized;
+  for (const key of SUBTOPIC_KEYS) {
+    const val = raw[key];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      normalized[key] = Math.max(0, Math.min(MAX_SUBTOPIC_TIME_SECONDS, Math.round(val)));
+    }
+  }
+  return normalized;
+}
+
 export function computeTotalPoints(scores: SubtopicScores): number {
   return SUBTOPIC_KEYS.reduce((sum, key) => sum + (scores[key] || 0), 0);
+}
+
+export function computeTotalTimeSeconds(times: SubtopicTimes): number {
+  return SUBTOPIC_KEYS.reduce((sum, key) => sum + (times[key] || 0), 0);
 }
 
 export function countCompletedSubtopics(scores: SubtopicScores): number {
@@ -63,6 +83,26 @@ export function isValidRegNumber(reg: string): boolean {
 
 export function isValidNickname(nick: string): boolean {
   return nick.trim().length >= 2 && nick.trim().length <= 24;
+}
+
+export function compareLeaderboardRank(
+  a: { totalPoints: number; totalTimeSeconds: number; subtopicsCompleted?: number; nickname: string },
+  b: { totalPoints: number; totalTimeSeconds: number; subtopicsCompleted?: number; nickname: string }
+): number {
+  if (b.totalPoints !== a.totalPoints) {
+    return b.totalPoints - a.totalPoints;
+  }
+  const timeA = a.totalPoints > 0 && a.totalTimeSeconds <= 0 ? Number.MAX_SAFE_INTEGER : a.totalTimeSeconds;
+  const timeB = b.totalPoints > 0 && b.totalTimeSeconds <= 0 ? Number.MAX_SAFE_INTEGER : b.totalTimeSeconds;
+  if (timeA !== timeB) {
+    return timeA - timeB;
+  }
+  const compA = a.subtopicsCompleted ?? 0;
+  const compB = b.subtopicsCompleted ?? 0;
+  if (compB !== compA) {
+    return compB - compA;
+  }
+  return a.nickname.localeCompare(b.nickname);
 }
 
 export async function ensureLecturerAdminDoc(uid: string, email: string): Promise<void> {
@@ -86,13 +126,16 @@ export async function fetchStudentRecord(uid: string): Promise<StudentRecord | n
   try {
     const snap = await getDoc(doc(db, 'studentRecords', uid));
     if (!snap.exists()) return null;
-    const data = snap.data() as StudentRecord;
+    const data = snap.data() as StudentRecord & { subtopicTimes?: Record<string, unknown> };
     const subtopicScores = normalizeSubtopicScores(data.subtopicScores as Record<string, unknown>);
+    const subtopicTimes = normalizeSubtopicTimes(data.subtopicTimes as Record<string, unknown>);
     return {
       ...data,
       uid: snap.id,
       subtopicScores,
+      subtopicTimes,
       totalPoints: computeTotalPoints(subtopicScores),
+      totalTimeSeconds: computeTotalTimeSeconds(subtopicTimes),
       completedSqlIds: Array.isArray(data.completedSqlIds) ? data.completedSqlIds.slice(0, 12) : [],
     };
   } catch (error) {
@@ -120,8 +163,12 @@ export async function registerOrUpdateStudentProfile(
   const subtopicScores: SubtopicScores = existingRecord
     ? normalizeSubtopicScores(existingRecord.subtopicScores as Record<string, unknown>)
     : { ...EMPTY_SUBTOPIC_SCORES };
+  const subtopicTimes: SubtopicTimes = existingRecord
+    ? normalizeSubtopicTimes(existingRecord.subtopicTimes as Record<string, unknown>)
+    : { ...EMPTY_SUBTOPIC_TIMES };
   const completedSqlIds = existingRecord?.completedSqlIds?.slice(0, 12) || [];
   const totalPoints = computeTotalPoints(subtopicScores);
+  const totalTimeSeconds = computeTotalTimeSeconds(subtopicTimes);
   const subtopicsCompleted = countCompletedSubtopics(subtopicScores);
 
   const batch = writeBatch(db);
@@ -134,7 +181,9 @@ export async function registerOrUpdateStudentProfile(
     nickname: cleanNick,
     email,
     subtopicScores,
+    subtopicTimes,
     totalPoints,
+    totalTimeSeconds,
     completedSqlIds,
     updatedAt: serverTimestamp(),
   });
@@ -142,6 +191,7 @@ export async function registerOrUpdateStudentProfile(
   batch.set(leaderboardRef, {
     nickname: cleanNick,
     totalPoints,
+    totalTimeSeconds,
     subtopicsCompleted,
     updatedAt: serverTimestamp(),
   });
@@ -158,28 +208,50 @@ export async function registerOrUpdateStudentProfile(
     nickname: cleanNick,
     email,
     subtopicScores,
+    subtopicTimes,
     totalPoints,
+    totalTimeSeconds,
     completedSqlIds,
   };
 }
 
 export async function saveSubtopicScoresBatch(
   current: StudentRecord,
-  updates: Partial<Record<SubtopicKey, number>>,
+  updates: Partial<Record<SubtopicKey, { points: number; timeSeconds: number }>>,
   newCompletedSqlIds?: string[]
 ): Promise<StudentRecord> {
   const nextScores: SubtopicScores = normalizeSubtopicScores(
     current.subtopicScores as Record<string, unknown>
   );
+  const nextTimes: SubtopicTimes = normalizeSubtopicTimes(
+    current.subtopicTimes as Record<string, unknown>
+  );
   let changed = false;
 
   (Object.keys(updates) as SubtopicKey[]).forEach((key) => {
     if (!SUBTOPIC_KEYS.includes(key)) return;
-    const rawVal = updates[key];
-    if (typeof rawVal !== 'number') return;
-    const bounded = Math.max(0, Math.min(MAX_SUBTOPIC_POINTS[key], Math.round(rawVal)));
-    if (bounded > nextScores[key]) {
-      nextScores[key] = bounded;
+    const rawUpdate = updates[key];
+    if (!rawUpdate || typeof rawUpdate.points !== 'number') return;
+
+    const boundedPts = Math.max(
+      0,
+      Math.min(MAX_SUBTOPIC_POINTS[key], Math.round(rawUpdate.points))
+    );
+    const boundedTime = Math.max(
+      1,
+      Math.min(MAX_SUBTOPIC_TIME_SECONDS, Math.round(rawUpdate.timeSeconds || 1))
+    );
+
+    if (boundedPts > nextScores[key]) {
+      nextScores[key] = boundedPts;
+      nextTimes[key] = boundedTime;
+      changed = true;
+    } else if (
+      boundedPts === nextScores[key] &&
+      boundedPts > 0 &&
+      (nextTimes[key] === 0 || boundedTime < nextTimes[key])
+    ) {
+      nextTimes[key] = boundedTime;
       changed = true;
     }
   });
@@ -193,12 +265,15 @@ export async function saveSubtopicScoresBatch(
   }
 
   const totalPoints = computeTotalPoints(nextScores);
+  const totalTimeSeconds = computeTotalTimeSeconds(nextTimes);
   const subtopicsCompleted = countCompletedSubtopics(nextScores);
 
   const batch = writeBatch(db);
   batch.update(doc(db, 'studentRecords', current.uid), {
     subtopicScores: nextScores,
+    subtopicTimes: nextTimes,
     totalPoints,
+    totalTimeSeconds,
     completedSqlIds: mergedSqlIds,
     updatedAt: serverTimestamp(),
   });
@@ -206,6 +281,7 @@ export async function saveSubtopicScoresBatch(
   batch.update(doc(db, 'leaderboard', current.uid), {
     nickname: current.nickname,
     totalPoints,
+    totalTimeSeconds,
     subtopicsCompleted,
     updatedAt: serverTimestamp(),
   });
@@ -219,7 +295,9 @@ export async function saveSubtopicScoresBatch(
   return {
     ...current,
     subtopicScores: nextScores,
+    subtopicTimes: nextTimes,
     totalPoints,
+    totalTimeSeconds,
     completedSqlIds: mergedSqlIds,
   };
 }
@@ -232,7 +310,7 @@ export function subscribeToLeaderboard(
   const q = query(
     collection(db, path),
     orderBy('totalPoints', 'desc'),
-    limit(50)
+    limit(100)
   );
 
   return onSnapshot(
@@ -244,10 +322,12 @@ export function subscribeToLeaderboard(
           uid: d.id,
           nickname: String(data.nickname || 'Player'),
           totalPoints: Number(data.totalPoints || 0),
+          totalTimeSeconds: Number(data.totalTimeSeconds || 0),
           subtopicsCompleted: Number(data.subtopicsCompleted || 0),
           updatedAt: data.updatedAt,
         };
       });
+      rows.sort(compareLeaderboardRank);
       onData(rows);
     },
     (error) => {
@@ -268,17 +348,37 @@ export async function fetchAllStudentRecordsForLecturer(): Promise<StudentRecord
   try {
     const q = query(collection(db, path), orderBy('totalPoints', 'desc'), limit(100));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data() as StudentRecord;
+    const rows = snap.docs.map((d) => {
+      const data = d.data() as StudentRecord & { subtopicTimes?: Record<string, unknown> };
       const subtopicScores = normalizeSubtopicScores(data.subtopicScores as Record<string, unknown>);
+      const subtopicTimes = normalizeSubtopicTimes(data.subtopicTimes as Record<string, unknown>);
       return {
         ...data,
         uid: d.id,
         subtopicScores,
+        subtopicTimes,
         totalPoints: computeTotalPoints(subtopicScores),
+        totalTimeSeconds: computeTotalTimeSeconds(subtopicTimes),
         completedSqlIds: Array.isArray(data.completedSqlIds) ? data.completedSqlIds.slice(0, 12) : [],
       };
     });
+    rows.sort((a, b) =>
+      compareLeaderboardRank(
+        {
+          totalPoints: a.totalPoints,
+          totalTimeSeconds: a.totalTimeSeconds,
+          subtopicsCompleted: countCompletedSubtopics(a.subtopicScores),
+          nickname: a.nickname,
+        },
+        {
+          totalPoints: b.totalPoints,
+          totalTimeSeconds: b.totalTimeSeconds,
+          subtopicsCompleted: countCompletedSubtopics(b.subtopicScores),
+          nickname: b.nickname,
+        }
+      )
+    );
+    return rows;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }

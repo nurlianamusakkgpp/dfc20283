@@ -10,13 +10,11 @@ import {
   Star,
   Table2,
   XCircle,
-  Zap,
 } from 'lucide-react';
-import { INITIAL_SQL_DATABASE, SQL_CHALLENGES, SUBTOPIC_ACTIVITIES } from '../data/dfc20283Data';
+import { INITIAL_SQL_DATABASE, SQL_CHALLENGES } from '../data/dfc20283Data';
 import { SqlExecutionResult, SqlTable } from '../types/game';
 import {
-  ActivityScoreBreakdown,
-  computeActivityScore,
+  ActivityCompletionOutcome,
   formatElapsedTime,
   useActivityTimer,
 } from '../utils/scoring';
@@ -29,7 +27,7 @@ interface SqlMissionProps {
   completedSqlIds: string[];
   onSolveChallenge: (
     challengeId: string,
-    scores: { s4_1: number }
+    updates: { s4_1: { points: number; timeSeconds: number } }
   ) => void;
   onExit: () => void;
 }
@@ -56,11 +54,10 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
   const [showHint, setShowHint] = useState(false);
   const [solvedInRun, setSolvedInRun] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
-  const [lastSavedBreakdown, setLastSavedBreakdown] = useState<ActivityScoreBreakdown | null>(null);
+  const [lastSavedOutcome, setLastSavedOutcome] = useState<ActivityCompletionOutcome | null>(null);
   const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(
     finished || mode === 'sandbox'
   );
-  const estimatedMinutes = SUBTOPIC_ACTIVITIES.s4_1?.estimatedMinutes || 10;
 
   const challenge = SQL_CHALLENGES[challengeIdx];
   const tableNames = Object.keys(db);
@@ -193,10 +190,10 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
       }
       const solvedTotal = SQL_CHALLENGES.filter((c) => nextSolved.includes(c.id)).length;
       const s4Pts = Math.min(100, Math.round((solvedTotal / SQL_CHALLENGES.length) * 100));
-      const breakdown = computeActivityScore(s4Pts, getElapsedSeconds(), estimatedMinutes);
-      setLastSavedBreakdown(breakdown);
+      const elapsed = getElapsedSeconds();
+      setLastSavedOutcome({ points: s4Pts, elapsedSeconds: elapsed });
       onSolveChallenge(challenge.id, {
-        s4_1: breakdown.totalPoints,
+        s4_1: { points: s4Pts, timeSeconds: elapsed },
       });
     } else {
       soundFX.playError();
@@ -217,13 +214,11 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
   if (finished && mode === 'mission') {
     const totalUnique = new Set([...completedSqlIds, ...solvedInRun]).size;
     const accuracyPts = Math.min(100, Math.round((totalUnique / SQL_CHALLENGES.length) * 100));
-    const displayScore = lastSavedBreakdown || {
-      accuracyPoints: accuracyPts,
-      speedBonus: 0,
-      totalPoints: accuracyPts,
+    const displayOutcome = lastSavedOutcome || {
+      points: accuracyPts,
       elapsedSeconds,
     };
-    const stars = computeStars(displayScore.totalPoints, 125);
+    const stars = computeStars(displayOutcome.points, 100);
 
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
@@ -246,28 +241,22 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
               Topic 4.1 SQL Command
             </h2>
             <p className="text-slate-600 text-sm">
-              You completed {totalUnique} out of {SQL_CHALLENGES.length} SQL challenges in{' '}
-              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
-              and earned {displayScore.totalPoints} assessment points.
+              You completed {totalUnique} out of {SQL_CHALLENGES.length} SQL challenges, scoring{' '}
+              <strong className="font-mono text-slate-900">{displayOutcome.points}/100 points</strong> in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayOutcome.elapsedSeconds)}</strong>.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy ({totalUnique}/{SQL_CHALLENGES.length})</p>
-              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {displayScore.accuracyPoints}/100
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Speed Bonus</p>
-              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
-                +{displayScore.speedBonus}/25
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="text-xs text-slate-500">Points Scored ({totalUnique}/{SQL_CHALLENGES.length})</p>
               <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                {displayScore.totalPoints}/125
+                {displayOutcome.points}/100
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Time Taken</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
             </div>
           </div>
@@ -276,7 +265,7 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
               type="button"
               onClick={() => {
                 setFinished(false);
-                setLastSavedBreakdown(null);
+                setLastSavedOutcome(null);
                 resetTimer();
                 handleSelectChallenge(0);
               }}
@@ -325,16 +314,10 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
 
         <div className="flex items-center gap-4">
           {mode === 'mission' && (
-            <>
-              <span className="inline-flex items-center gap-1.5 text-sm font-mono text-slate-600 tabular-nums">
-                <Clock className="w-4 h-4 text-blue-600" />
-                <span>{formatElapsedTime(elapsedSeconds)}</span>
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-mono text-amber-700">
-                <Zap className="w-3.5 h-3.5" />
-                <span>Up to +25 speed bonus</span>
-              </span>
-            </>
+            <span className="inline-flex items-center gap-1.5 text-sm font-mono text-slate-600 tabular-nums">
+              <Clock className="w-4 h-4 text-blue-600" />
+              <span>{formatElapsedTime(elapsedSeconds)}</span>
+            </span>
           )}
           <button
             type="button"

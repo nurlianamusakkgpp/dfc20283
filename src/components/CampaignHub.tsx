@@ -29,6 +29,7 @@ import {
   SubtopicKey,
   TOTAL_MAX_COURSE_POINTS,
 } from '../types/game';
+import { formatElapsedTime } from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 import { computeStars } from '../utils/storage';
 
@@ -125,7 +126,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
             </h1>
 
             <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-              Each subtopic in DFC20283 features its own hands-on game — from crossword puzzles and drag-and-drop sorting to ERD modeling, normalization, SQL queries, and crash recovery. Your best combined accuracy and speed bonus score per subtopic counts toward your end-of-class assessment.
+              Each subtopic in DFC20283 features its own hands-on game — from crossword puzzles and drag-and-drop sorting to ERD modeling, normalization, SQL queries, and crash recovery. Your best points per subtopic (0–100) and completion time are tracked separately for end-of-class assessment and leaderboard tie-breakers.
             </p>
           </div>
 
@@ -261,11 +262,19 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
               </form>
             )}
 
-            <div className="grid grid-cols-3 gap-4 pt-2 border-t border-slate-800">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-800">
               <div>
                 <p className="text-xs text-slate-400">Total Points</p>
                 <p className="font-mono text-2xl font-semibold text-white tabular-nums mt-0.5">
                   {studentRecord.totalPoints}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-400">Total Time</p>
+                <p className="font-mono text-2xl font-semibold text-amber-300 tabular-nums mt-0.5">
+                  {studentRecord.totalTimeSeconds > 0
+                    ? formatElapsedTime(studentRecord.totalTimeSeconds)
+                    : '00:00'}
                 </p>
               </div>
               <div>
@@ -341,7 +350,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
               DFC20283 Subtopic Activities
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Each subtopic awards up to 100 accuracy points plus up to 25 speed bonus points (125 max) toward your course total of {TOTAL_MAX_COURSE_POINTS.toLocaleString()} points.
+              Each subtopic awards up to 100 points toward your course total of {TOTAL_MAX_COURSE_POINTS.toLocaleString()} points. Completion time is recorded separately and used to rank tied scores.
             </p>
           </div>
 
@@ -416,6 +425,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
                   {topic.subtopicKeys.map((key) => {
                     const meta = SUBTOPIC_ACTIVITIES[key];
                     const pts = scores[key] || 0;
+                    const timeSecs = studentRecord.subtopicTimes?.[key] || 0;
                     const stars = computeStars(pts, meta.maxPoints);
 
                     return (
@@ -475,9 +485,13 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
                                 <span className="text-slate-500">0 / {meta.maxPoints} pts</span>
                               )}
                             </span>
-                            <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                            <p className="text-[11px] text-slate-500 flex items-center gap-1 tabular-nums font-mono">
                               <Clock className="w-3 h-3" />
-                              <span>~{meta.estimatedMinutes} min · +25 speed bonus</span>
+                              <span>
+                                {timeSecs > 0
+                                  ? `Time: ${formatElapsedTime(timeSecs)}`
+                                  : `Est. ~${meta.estimatedMinutes} min`}
+                              </span>
                             </p>
                           </div>
 

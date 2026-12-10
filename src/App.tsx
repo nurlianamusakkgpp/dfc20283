@@ -36,6 +36,7 @@ import {
 import {
   AppView,
   EMPTY_SUBTOPIC_SCORES,
+  EMPTY_SUBTOPIC_TIMES,
   StudentRecord,
   SubtopicKey,
 } from './types/game';
@@ -141,7 +142,10 @@ export default function App() {
   };
 
   const handleRecordSubtopics = useCallback(
-    async (updates: Partial<Record<SubtopicKey, number>>, newSqlIds?: string[]) => {
+    async (
+      updates: Partial<Record<SubtopicKey, { points: number; timeSeconds: number }>>,
+      newSqlIds?: string[]
+    ) => {
       if (!studentRecord) return;
       try {
         const updated = await saveSubtopicScoresBatch(studentRecord, updates, newSqlIds);
@@ -208,7 +212,9 @@ export default function App() {
     nickname: 'Lecturer Preview',
     email: user?.email || LECTURER_EMAIL,
     subtopicScores: { ...EMPTY_SUBTOPIC_SCORES },
+    subtopicTimes: { ...EMPTY_SUBTOPIC_TIMES },
     totalPoints: 0,
+    totalTimeSeconds: 0,
     completedSqlIds: [],
   };
 
@@ -262,14 +268,18 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's1_1' && (
           <CrosswordActivity
             config={CROSSWORD_S1_1}
-            onComplete={(pts) => void handleRecordSubtopics({ s1_1: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s1_1: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
 
         {currentView === 'activity' && activeSubtopic === 's1_2' && (
           <DbmsMission
-            onComplete={(pts) => void handleRecordSubtopics({ s1_2: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s1_2: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -277,7 +287,9 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's1_3' && (
           <FillBlankActivity
             quiz={FILL_BLANK_S1_3}
-            onComplete={(pts) => void handleRecordSubtopics({ s1_3: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s1_3: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -285,7 +297,9 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's2_1a' && (
           <CrosswordActivity
             config={CROSSWORD_S2_1A}
-            onComplete={(pts) => void handleRecordSubtopics({ s2_1a: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s2_1a: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -293,7 +307,9 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's2_1b' && (
           <DragDropActivity
             deck={DRAG_DROP_S2_1B}
-            onComplete={(pts) => void handleRecordSubtopics({ s2_1b: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s2_1b: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -301,14 +317,18 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's2_2' && (
           <FillBlankActivity
             quiz={FILL_BLANK_S2_2}
-            onComplete={(pts) => void handleRecordSubtopics({ s2_2: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s2_2: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
 
         {currentView === 'activity' && activeSubtopic === 's3_1' && (
           <NormalizationMission
-            onComplete={(pts) => void handleRecordSubtopics({ s3_1: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s3_1: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -316,14 +336,18 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's3_2a' && (
           <McqQuizActivity
             quiz={MCQ_S3_2A}
-            onComplete={(pts) => void handleRecordSubtopics({ s3_2a: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s3_2a: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
 
         {currentView === 'activity' && activeSubtopic === 's3_2b' && (
           <ErdMission
-            onComplete={(pts) => void handleRecordSubtopics({ s3_2b: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s3_2b: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -332,8 +356,8 @@ export default function App() {
           <SqlMission
             mode="mission"
             completedSqlIds={effectiveRecord.completedSqlIds}
-            onSolveChallenge={(challengeId, sqlScores) => {
-              void handleRecordSubtopics(sqlScores, [challengeId]);
+            onSolveChallenge={(challengeId, sqlUpdates) => {
+              void handleRecordSubtopics(sqlUpdates, [challengeId]);
             }}
             onExit={() => setCurrentView('hub')}
           />
@@ -342,7 +366,9 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's5_1a' && (
           <McqQuizActivity
             quiz={MCQ_S5_1A}
-            onComplete={(pts) => void handleRecordSubtopics({ s5_1a: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s5_1a: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}
@@ -350,7 +376,9 @@ export default function App() {
         {currentView === 'activity' && activeSubtopic === 's5_1b' && (
           <FillBlankActivity
             quiz={FILL_BLANK_S5_1B}
-            onComplete={(pts) => void handleRecordSubtopics({ s5_1b: pts })}
+            onComplete={(pts, secs) =>
+              void handleRecordSubtopics({ s5_1b: { points: pts, timeSeconds: secs } })
+            }
             onExit={() => setCurrentView('hub')}
           />
         )}

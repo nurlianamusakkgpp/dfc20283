@@ -7,13 +7,10 @@ import {
   RotateCcw,
   Star,
   XCircle,
-  Zap,
 } from 'lucide-react';
-import { SUBTOPIC_ACTIVITIES } from '../../data/dfc20283Data';
 import { ErdExhibitDiagramType, McqQuiz } from '../../types/game';
 import {
-  ActivityScoreBreakdown,
-  computeActivityScore,
+  ActivityCompletionOutcome,
   formatElapsedTime,
   useActivityTimer,
 } from '../../utils/scoring';
@@ -22,7 +19,7 @@ import { computeStars } from '../../utils/storage';
 
 interface McqQuizActivityProps {
   quiz: McqQuiz;
-  onComplete: (pointsEarned: number) => void;
+  onComplete: (pointsEarned: number, elapsedSeconds: number) => void;
   onExit: () => void;
 }
 
@@ -143,9 +140,8 @@ export const McqQuizActivity: React.FC<McqQuizActivityProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const [finalOutcome, setFinalOutcome] = useState<ActivityCompletionOutcome | null>(null);
   const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(finished);
-  const estimatedMinutes = SUBTOPIC_ACTIVITIES[quiz.subtopicKey]?.estimatedMinutes || 6;
 
   const q = quiz.questions[qIdx];
   const isRight = submitted && selectedIdx === q.correctIndex;
@@ -169,12 +165,12 @@ export const McqQuizActivity: React.FC<McqQuizActivityProps> = ({
       setSelectedIdx(null);
       setSubmitted(false);
     } else {
-      const accuracyPts = Math.min(100, Math.round((correctCount / quiz.questions.length) * 100));
-      const breakdown = computeActivityScore(accuracyPts, getElapsedSeconds(), estimatedMinutes);
-      setFinalScore(breakdown);
+      const points = Math.min(100, Math.round((correctCount / quiz.questions.length) * 100));
+      const elapsed = getElapsedSeconds();
+      setFinalOutcome({ points, elapsedSeconds: elapsed });
       soundFX.playVictory();
       setFinished(true);
-      onComplete(breakdown.totalPoints);
+      onComplete(points, elapsed);
     }
   };
 
@@ -185,19 +181,17 @@ export const McqQuizActivity: React.FC<McqQuizActivityProps> = ({
     setSubmitted(false);
     setCorrectCount(0);
     setFinished(false);
-    setFinalScore(null);
+    setFinalOutcome(null);
     resetTimer();
   };
 
   if (finished) {
     const accuracyPts = Math.min(100, Math.round((correctCount / quiz.questions.length) * 100));
-    const displayScore = finalScore || {
-      accuracyPoints: accuracyPts,
-      speedBonus: 0,
-      totalPoints: accuracyPts,
+    const displayOutcome = finalOutcome || {
+      points: accuracyPts,
       elapsedSeconds,
     };
-    const stars = computeStars(displayScore.totalPoints, 125);
+    const stars = computeStars(displayOutcome.points, 100);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -215,28 +209,22 @@ export const McqQuizActivity: React.FC<McqQuizActivityProps> = ({
             <p className="text-xs font-medium text-slate-500">Subtopic {quiz.code} Recorded</p>
             <h2 className="font-display text-3xl font-bold text-slate-900">{quiz.title}</h2>
             <p className="text-slate-600 text-sm">
-              You answered {correctCount} out of {quiz.questions.length} questions accurately in{' '}
-              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
-              and earned {displayScore.totalPoints} assessment points.
+              You answered {correctCount} out of {quiz.questions.length} questions accurately, scoring{' '}
+              <strong className="font-mono text-slate-900">{displayOutcome.points}/100 points</strong> in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayOutcome.elapsedSeconds)}</strong>.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy ({correctCount}/{quiz.questions.length})</p>
-              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                {displayScore.accuracyPoints}/100
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Speed Bonus</p>
-              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
-                +{displayScore.speedBonus}/25
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="text-xs text-slate-500">Points Scored ({correctCount}/{quiz.questions.length})</p>
               <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
-                {displayScore.totalPoints}/125
+                {displayOutcome.points}/100
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Time Taken</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {formatElapsedTime(displayOutcome.elapsedSeconds)}
               </p>
             </div>
           </div>
@@ -309,13 +297,7 @@ export const McqQuizActivity: React.FC<McqQuizActivityProps> = ({
               Subtopic {quiz.code} · {q.tag}
             </span>
           </span>
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-amber-700">
-              <Zap className="w-3.5 h-3.5" />
-              <span>Up to +25 speed bonus</span>
-            </span>
-            <span>{ptsPerQuestion} pts</span>
-          </div>
+          <span>{ptsPerQuestion} pts</span>
         </div>
 
         {q.diagramType && q.diagramType !== 'none' && <ErdExhibitSvg type={q.diagramType} />}
