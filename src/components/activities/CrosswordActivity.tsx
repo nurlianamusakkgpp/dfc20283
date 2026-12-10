@@ -373,9 +373,9 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
                           : isWrongCell
                             ? 'bg-red-100 border-red-500 text-red-950'
                             : isFocused
-                              ? 'bg-blue-100 border-blue-500 ring-2 ring-blue-400 text-slate-950'
+                              ? 'bg-amber-200 border-amber-400 ring-2 ring-amber-300 text-slate-950'
                               : isInWord
-                                ? 'bg-blue-50 border-blue-300 text-slate-900'
+                                ? 'bg-cyan-100 border-cyan-300 text-slate-950'
                                 : 'bg-white border-slate-300 text-slate-900'
                       }`}
                     >

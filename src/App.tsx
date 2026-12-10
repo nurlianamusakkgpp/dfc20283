@@ -16,8 +16,8 @@ import { DragDropActivity } from './components/activities/DragDropActivity';
 import { FillBlankActivity } from './components/activities/FillBlankActivity';
 import { McqQuizActivity } from './components/activities/McqQuizActivity';
 import {
+  CROSSWORD_S1_1,
   CROSSWORD_S2_1A,
-  DRAG_DROP_S1_1,
   DRAG_DROP_S2_1B,
   FILL_BLANK_S1_3,
   FILL_BLANK_S2_2,
@@ -260,8 +260,8 @@ export default function App() {
         )}
 
         {currentView === 'activity' && activeSubtopic === 's1_1' && (
-          <DragDropActivity
-            deck={DRAG_DROP_S1_1}
+          <CrosswordActivity
+            config={CROSSWORD_S1_1}
             onComplete={(pts) => void handleRecordSubtopics({ s1_1: pts })}
             onExit={() => setCurrentView('hub')}
           />
