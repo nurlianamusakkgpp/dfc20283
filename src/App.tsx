@@ -421,7 +421,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <span>Database Quest · DFC20283 Database Fundamentals</span>
-          <span>Politeknik JTMK Interactive Assessment Arena</span>
+          <span>Disediakan oleh Nurliana binti Musa</span>
         </div>
       </footer>
     </div>
