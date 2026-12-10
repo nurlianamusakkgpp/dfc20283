@@ -165,15 +165,17 @@ export const SqlMission: React.FC<SqlMissionProps> = ({
       }
     } else if (check.type === 'ddl-fk') {
       const targetTable = workingDb[check.expectedTableName || ''];
+      const expectedCol = (check.requiredColumns?.[0] || 'LecturerID').toLowerCase();
+      const expectedRef = (check.requiredKeywords?.slice(-1)[0] || 'LECTURERS').toUpperCase();
       const hasFk = targetTable?.foreignKeys?.some(
         (fk) =>
-          fk.column.toLowerCase() === 'advisorid' &&
-          fk.referencesTable.toUpperCase() === 'LECTURERS'
+          fk.column.toLowerCase() === expectedCol &&
+          fk.referencesTable.toUpperCase() === expectedRef
       );
       passed = Boolean(hasFk);
       if (!passed) {
         setStatusMessage(
-          'Ensure CLUBS exists (run Challenge 5 first if reset) and add FOREIGN KEY (AdvisorID) REFERENCES LECTURERS(LecturerID).'
+          `Add FOREIGN KEY (${check.requiredColumns?.[0] || 'LecturerID'}) REFERENCES ${expectedRef}(...) on table ${check.expectedTableName || 'COURSES'}.`
         );
       }
     }

@@ -130,7 +130,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'Drag & Drop',
     maxPoints: 100,
     summary:
-      'Classify the 6 relational table properties, Candidate/Primary/Foreign/Composite keys, and Referential Integrity delete rules.',
+      'Classify the 6 relation properties, Candidate/Primary/Composite/Foreign keys, Integrity Rules, and Referential Integrity enforcement.',
     estimatedMinutes: 6,
   },
   s2_2: {
@@ -144,7 +144,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'Fill in the Blank',
     maxPoints: 100,
     summary:
-      'Write and evaluate Relational Algebra expressions using σ, π, ∪, ∩, −, ×, and ⋈ against the Sailors S1/S2 & Reserves R1 tables.',
+      'Write and evaluate Relational Algebra expressions using σ, π, ∪, ∩, −, ×, and ⋈ against Sailors S1/S2 & Reserves R1.',
     estimatedMinutes: 8,
   },
   s3_1: {
@@ -172,7 +172,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'Multiple Choice',
     maxPoints: 100,
     summary:
-      'Identify Weak Entities, Composite, Derived, Multi-valued, and Descriptive Relationship attributes using live ERD diagram exhibits.',
+      'Identify Weak Entities, Weak Relationships, Composite, Derived, Multi-valued, and Relationship attributes from Topic 3.2 diagrams.',
     estimatedMinutes: 6,
   },
   s3_2b: {
@@ -186,7 +186,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'ERD Studio',
     maxPoints: 100,
     summary:
-      'Assign PK/FK roles, configure Crow’s Foot cardinality (1:1, 1:M, M:N), and select relationship verbs for campus business rules.',
+      'Assign PK/FK roles, configure Crow’s Foot cardinality (1:1, 1:M, M:N), and select relationship verbs for database business rules.',
     estimatedMinutes: 7,
   },
   s4_1: {
@@ -214,7 +214,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'Multiple Choice',
     maxPoints: 100,
     summary:
-      'Diagnose ACID properties, TPS types, Lost Update vs. Dirty Read vs. Inconsistent Retrieval, Lock Granularity, 2PL, and Deadlocks.',
+      'Diagnose ACID properties, TPS types, Lost Update vs. Uncommitted Data vs. Inconsistent Retrieval, Lock Granularity, 2PL, and Deadlocks.',
     estimatedMinutes: 7,
   },
   s5_1b: {
@@ -228,7 +228,7 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     formatLabel: 'Crash Timeline Lab',
     maxPoints: 100,
     summary:
-      'Apply Write-Ahead Logging (WAL), Checkpoints, and UNDO/REDO recovery actions across transactions T1–T5 after a system crash.',
+      'Apply Transaction Logs, Write-Ahead Log rule, Checkpoints, Backwards/Forwards (UNDO/REDO) recovery across T1–T5, and Media failure backups.',
     estimatedMinutes: 7,
   },
 };
@@ -698,7 +698,7 @@ export const FILL_BLANK_S1_3: FillBlankQuiz = {
 };
 
 // ============================================================================
-// TOPIC 2.1 (Part 1): Relational Database Concept — Slide 27 Crossword Puzzle
+// TOPIC 2.1 (Part 1): Relational Database Concept — Slide 26–27 Crossword Puzzle
 // ============================================================================
 export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
   subtopicKey: 's2_1a',
@@ -706,23 +706,23 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
   title: 'Topic 2.1 Relational Database Concept (Part 1)',
   subtitle: 'Interactive Crossword Puzzle · Figure 1 Customer Relation (100 pts)',
   instructions:
-    'Inspect Figure 1 (Customer) from Topic 2.1 and complete all 10 interlocking Across and Down clues. Click any grid cell or clue to type letters (use Tab or arrow keys to navigate).',
-  rows: 14,
-  cols: 12,
+    'Inspect Figure 1 (Customer) from Topic 2.1 Slide 26–27 and complete all 10 interlocking Across and Down clues. Click any grid cell or clue to type letters.',
+  rows: 15,
+  cols: 15,
   exhibitTable: {
     title: 'Figure 1 · Relation: Customer',
-    caption: 'Topic 2.1 Slide 27 Reference Table · Attributes = 6 · Tuples = 9',
+    caption: 'Topic 2.1 Slide 26 Reference Table · Attributes = 6 · Tuples = 9',
     columns: ['CustID', 'FirstName', 'LastName', 'Address', 'City', 'Age'],
     rows: [
-      ['A01', 'Eric', 'Martin', '224 Main St', 'New York', 28],
-      ['A02', 'Paul', 'White', '41 Oak Ave', 'Boston', 34],
-      ['A03', 'Sara', 'Adams', '19 Pine Rd', 'Chicago', 22],
-      ['A04', 'Liam', 'Baker', '88 Elm St', 'Austin', 31],
-      ['A05', 'Nora', 'Clark', '12 Cedar Ln', 'Seattle', 27],
-      ['A06', 'Zain', 'Malik', '77 Maple Dr', 'Denver', 25],
-      ['A07', 'Hana', 'Lee', '54 Birch Ct', 'Miami', 29],
-      ['A08', 'Farah', 'Noor', '90 Spruce Way', 'Dallas', 24],
-      ['A09', 'Daniel', 'Tan', '105 Willow Pl', 'Portland', 33],
+      ['A01', 'Mickey', 'Mouse', '123 Fantasy Way', 'Anaheim', 73],
+      ['A02', 'Bat', 'Man', '321 Cavern Ave', 'Gotham', 54],
+      ['A03', 'Wonder', 'Woman', '987 Truth Way', 'Paradise', 36],
+      ['A04', 'Donald', 'Duck', '111 Quack Street', 'Mallard', 37],
+      ['A05', 'Bugs', 'Bunny', '444 Carrot Street', 'Rascall', 28],
+      ['A06', 'Wiley', 'Cayote', '999 Acme Way', 'Canyon', 52],
+      ['A07', 'Cat', 'woman', '12 Purrrfect Street', 'hairball', 69],
+      ['A08', 'Tweety', 'Bird', '767 High Age', 'Itotlaw', 48],
+      ['A09', 'Tazmanian', 'Devil', '899 Dark Road', 'Rascall', 33],
     ],
   },
   clues: [
@@ -730,20 +730,20 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       id: 'cw-1d',
       number: 1,
       direction: 'down',
-      answer: 'LASTNAME',
+      answer: 'FIRSTNAME',
       row: 0,
       col: 11,
-      clue: 'One of the example attributes listed in Figure 1 (Customer table).',
-      explanation: 'LastName is column 3 in the Customer relation.',
+      clue: 'Is one of the examples of an attribute listed in Figure 1.',
+      explanation: 'FirstName is one of the 6 attributes (columns) in the Customer relation.',
     },
     {
       id: 'cw-2d',
       number: 2,
       direction: 'down',
       answer: 'UNIQUE',
-      row: 5,
+      row: 6,
       col: 2,
-      clue: 'The primary key exists to allow a _______ identifier between data.',
+      clue: 'The primary key exists to allow a _________ identifier between data.',
       explanation: 'A Primary Key guarantees a unique identifier (e.g., CustID) for each tuple.',
     },
     {
@@ -751,9 +751,9 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       number: 3,
       direction: 'across',
       answer: 'NINE',
-      row: 6,
+      row: 7,
       col: 0,
-      clue: 'The total number of tuples (rows A01–A09) in Figure 1, spelled as a word.',
+      clue: 'There is ______ cardinality for Figure 1 (number of rows A01–A09 spelled out).',
       explanation: 'Figure 1 has 9 customer rows (cardinality = 9).',
     },
     {
@@ -761,9 +761,9 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       number: 4,
       direction: 'across',
       answer: 'DEGREE',
-      row: 7,
+      row: 8,
       col: 6,
-      clue: 'The number of columns (attributes) in one relation is known as its _______.',
+      clue: 'The number of columns in one relation is known as ______?',
       explanation: 'Degree is the number of attributes/columns in a relation (6 for Customer).',
     },
     {
@@ -771,17 +771,17 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       number: 4,
       direction: 'down',
       answer: 'DOMAIN',
-      row: 7,
+      row: 8,
       col: 6,
-      clue: 'Simply a data type specifying the pool of valid attribute values in a relation.',
-      explanation: 'A Domain defines the permitted values/data type for an attribute (e.g., Age is an integer).',
+      clue: 'Is simply a data type to define a pool of specific attribute values in a relation.',
+      explanation: 'A Domain defines the permitted pool/data type of values for an attribute.',
     },
     {
       id: 'cw-5a',
       number: 5,
       direction: 'across',
       answer: 'CUSTOMER',
-      row: 9,
+      row: 10,
       col: 1,
       clue: 'The relation name for Figure 1.',
       explanation: 'The table in Figure 1 models the Customer relation.',
@@ -791,10 +791,10 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       number: 6,
       direction: 'down',
       answer: 'TUPLE',
-      row: 9,
+      row: 10,
       col: 4,
-      clue: 'A single row (record) in a relational table is formally called a _______.',
-      explanation: 'Each row of a relation is called a tuple.',
+      clue: '________________ is a row of record in a relation.',
+      explanation: 'Each row of a relation is formally called a tuple.',
     },
     {
       id: 'cw-7a',
@@ -802,29 +802,29 @@ export const CROSSWORD_S2_1A: CrosswordPuzzleConfig = {
       direction: 'across',
       answer: 'RELATION',
       row: 4,
-      col: 4,
-      clue: 'Formal term for a 2D table of rows and columns in E.F. Codd’s model.',
-      explanation: 'In the relational model, a table is formally termed a relation.',
+      col: 7,
+      clue: 'In Codd’s model, a table of records (not a linkage between records) is called a ________.',
+      explanation: 'A relational table is formally known as a relation (a table of records).',
     },
     {
       id: 'cw-8d',
       number: 8,
       direction: 'down',
-      answer: 'KEY',
+      answer: 'COLUMN',
       row: 3,
-      col: 5,
-      clue: 'An attribute like CustID chosen to identify rows or connect relations.',
-      explanation: 'Keys (Candidate, Primary, Foreign) uniquely identify tuples and link relations.',
+      col: 13,
+      clue: 'Each attribute of a relation appears vertically as a ______.',
+      explanation: 'Attributes are represented vertically as columns in a relational table.',
     },
     {
       id: 'cw-9a',
       number: 9,
       direction: 'across',
       answer: 'TABLE',
-      row: 13,
+      row: 14,
       col: 0,
-      clue: 'Everyday database term synonymous with a relation.',
-      explanation: 'A relation is commonly implemented as a database table.',
+      clue: 'In a relational database, every relation is stored as a two-dimensional _____.',
+      explanation: 'Relational databases organize data into two-dimensional tables of rows and columns.',
     },
   ],
 };
@@ -836,111 +836,111 @@ export const DRAG_DROP_S2_1B: DragDropDeck = {
   subtopicKey: 's2_1b',
   code: '2.1b',
   title: 'Topic 2.1 Relational Database Concept (Part 2)',
-  subtitle: 'Drag & Drop · Properties, Keys & Referential Integrity (100 pts)',
+  subtitle: 'Drag & Drop · Properties, Keys & Integrity Rules (100 pts)',
   instructions:
-    'Sort all 10 relational model concepts into the correct category: Table Properties, Relation Keys, Entity Integrity, or Referential Integrity Delete Rules.',
+    'Sort all 10 relational concepts from Topic 2.1 Part 2 into the correct category: 6 Properties of a Relation, 4 Types of Relation Keys, Integrity Rules, or Referential Integrity Enforcement.',
   buckets: [
     {
       id: 'table-props',
       label: '6 Properties of a Relation',
-      hint: 'Atomic cells, unique column names, no duplicate rows, order-insignificant',
+      hint: 'Atomic values, same-kind columns, unique column names, unique rows, order-insignificant',
     },
     {
       id: 'relation-keys',
-      label: 'Types of Relation Keys',
-      hint: 'Superkey, Candidate Key, Primary Key, Composite Key, Foreign Key',
+      label: '4 Types of Relation Keys',
+      hint: 'Candidate Key, Primary Key, Composite Key, Foreign Key',
     },
     {
       id: 'entity-integrity',
-      label: 'Entity Integrity Rule',
-      hint: 'Primary Key must be unique and NOT NULL',
+      label: 'Integrity Rules (Entity & Referential)',
+      hint: 'Primary Key must not be NULL; Foreign Key must match parent PK or be NULL',
     },
     {
       id: 'ref-integrity',
       label: 'Referential Integrity Enforcement',
-      hint: 'Restriction, Nullification, Cascading, Default Value when parent rows change',
+      hint: 'Restriction, Cascading, Nullification, Default value',
     },
   ],
   items: [
     {
       id: 's21b-1',
-      text: 'Every cell holds a single atomic value and each column has a distinct name',
-      detail: 'Core structural rule of a valid relational table',
+      text: 'Values are atomic, column values are of the same kind, and each column has a unique name',
+      detail: 'Properties 1, 2 & 6 of a valid relational table',
       correctBucketId: 'table-props',
       explanation:
-        'A valid relation requires single-valued (atomic) cells, distinct column names, and no duplicate tuples.',
+        'A relational table requires atomic cell values, uniform column data types, and distinct column names.',
     },
     {
       id: 's21b-2',
-      text: 'Row and column ordering is insignificant; no two tuples can be identical',
-      detail: 'Set semantics of relational tables',
+      text: 'Each row is unique, and both sequence of columns and sequence of rows are insignificant',
+      detail: 'Properties 3, 4 & 5 of a valid relational table',
       correctBucketId: 'table-props',
       explanation:
-        'Relational theory treats a table as an unordered set of distinct tuples with distinct column names.',
+        'No two tuples may be identical, and neither row ordering nor column ordering alters the relation.',
     },
     {
       id: 's21b-3',
-      text: 'Candidate Key: Any minimal attribute set that can uniquely identify a row',
-      detail: 'Waitlist of eligible identifiers before picking the Primary Key',
+      text: 'Candidate Key: An attribute (or minimal set) that can uniquely identify every row in a table',
+      detail: 'Eligible unique identifiers before one is chosen as the Primary Key',
       correctBucketId: 'relation-keys',
       explanation:
-        'A Candidate Key is a minimal superkey; the designer picks one Candidate Key to serve as the Primary Key.',
+        'A Candidate Key uniquely identifies rows; from the candidate keys, one is selected as the Primary Key.',
     },
     {
       id: 's21b-4',
-      text: 'Composite Key: Combining (StudentID, CourseCode) to uniquely identify an enrollment',
-      detail: 'Primary key made from two or more attributes',
+      text: 'Composite Key: Combining two or more attributes (e.g. StudentID + CourseCode) to form a unique key',
+      detail: 'Used when no single attribute alone uniquely identifies each tuple',
       correctBucketId: 'relation-keys',
       explanation:
-        'When no single column uniquely identifies a tuple, multiple columns form a Composite Key.',
+        'A Composite Key combines multiple attributes together to uniquely identify each row.',
     },
     {
       id: 's21b-5',
-      text: 'Foreign Key: An attribute in a child table referencing a Primary Key in a parent table',
-      detail: 'Links related tables (e.g., DeptID in LECTURER → DEPARTMENT)',
+      text: 'Primary Key & Foreign Key: Chosen unique row identifier, and a matching column linking two tables',
+      detail: 'Primary Key identifies rows; Foreign Key links a child table to a parent table',
       correctBucketId: 'relation-keys',
       explanation:
-        'A Foreign Key creates the relational link between parent and child tables.',
+        'The Primary Key uniquely identifies each record, while a Foreign Key links to a Primary Key in another table.',
     },
     {
       id: 's21b-6',
-      text: 'Primary Key cannot contain NULL in any row (Entity Integrity)',
-      detail: 'Prevents an unidentified tuple from entering the table',
+      text: 'Entity Integrity: No Primary Key attribute value in a relation may ever be NULL',
+      detail: 'Guarantees every tuple in a table has a non-null unique identity',
       correctBucketId: 'entity-integrity',
       explanation:
-        'Entity Integrity states that no attribute of a Primary Key may ever be NULL.',
+        'Entity Integrity requires that Primary Key values cannot be NULL so every entity instance stays identifiable.',
     },
     {
       id: 's21b-7',
-      text: 'Restriction (ON DELETE RESTRICT): Block deleting a Department if Lecturers still belong to it',
-      detail: 'Protects child rows by rejecting unsafe parent deletion',
-      correctBucketId: 'ref-integrity',
+      text: 'Referential Integrity: A Foreign Key value must match a parent Primary Key value or be wholly NULL',
+      detail: 'Maintains valid cross-table links and prevents orphan child records',
+      correctBucketId: 'entity-integrity',
       explanation:
-        'Restriction refuses deletion/update of a parent key while matching child Foreign Keys exist.',
+        'Referential Integrity states that a Foreign Key must either reference an existing Primary Key in the parent table or be NULL.',
     },
     {
       id: 's21b-8',
-      text: 'Cascading (ON DELETE CASCADE): Deleting an Order automatically deletes its OrderLines',
-      detail: 'Propagates parent deletion down to dependent child tuples',
+      text: 'Restriction: Prohibit deleting or updating a parent row while matching child rows exist',
+      detail: 'Enforcement option 1 — blocks unsafe parent modification',
       correctBucketId: 'ref-integrity',
       explanation:
-        'Cascading propagates the parent delete/update operation automatically to matching child records.',
+        'Restriction stops deletion or update of a parent key if dependent child Foreign Keys still reference it.',
     },
     {
       id: 's21b-9',
-      text: 'Nullification (ON DELETE SET NULL): Set Staff.BranchID to NULL when a Branch closes',
-      detail: 'Clears the child FK reference without deleting the employee',
+      text: 'Cascading: Propagate a parent delete or key update automatically to all matching child rows',
+      detail: 'Enforcement option 3 — deletes/updates ripple down to dependent rows',
       correctBucketId: 'ref-integrity',
       explanation:
-        'Nullification sets child Foreign Key values to NULL when the referenced parent row is deleted.',
+        'Cascading automatically propagates the deletion or Primary Key update of a parent row to matching child records.',
     },
     {
       id: 's21b-10',
-      text: 'Every value in a Foreign Key must either match an existing parent PK or be NULL',
-      detail: 'Prevents orphan records across linked tables',
+      text: 'Nullification & Default Value: Set child Foreign Key to NULL or a preset default when parent row is deleted',
+      detail: 'Enforcement options 2 & 4 — keeps child rows while clearing broken links',
       correctBucketId: 'ref-integrity',
       explanation:
-        'Referential Integrity guarantees no orphan child Foreign Keys point to nonexistent parent rows.',
+        'Nullification sets child Foreign Keys to NULL (if allowed), whereas Default Value assigns a valid default parent key.',
     },
   ],
 };
@@ -954,8 +954,8 @@ export const FILL_BLANK_S2_2: FillBlankQuiz = {
   title: 'Topic 2.2 Operators of Relational Algebra',
   subtitle: 'Relational Algebra Expression & Output Lab · 10 Prompts (100 pts)',
   instructions:
-    'Study the Sailors (S1, S2) and Reserves (R1) relations from Topic 2.2. Complete each Relational Algebra expression or evaluate its exact output using the operator chips or keyboard.',
-  wordBank: ['σ', 'π', '∪', '∩', '−', '×', '⋈', 'rating > 8', 'sid', '2'],
+    'Study the Sailors (S1, S2) and Reserves (R1) relations from Topic 2.2 In-Class Activity 1. Complete each Relational Algebra expression or evaluate its exact output.',
+  wordBank: ['σ', 'π', '∪', '∩', '−', '×', '⋈', 'sid', '2', 'Left'],
   exhibitTables: [
     {
       title: 'Sailors S1',
@@ -982,35 +982,36 @@ export const FILL_BLANK_S2_2: FillBlankQuiz = {
       rows: [
         [22, 101, '10/10/96'],
         [58, 103, '11/12/96'],
+        ['NULL', 105, '05/01/97'],
       ],
     },
   ],
   questions: [
     {
       id: 's22-1',
-      sectionLabel: 'Unary Operators (σ, π)',
+      sectionLabel: 'Selection & Projection (σ, π)',
       promptBefore: 'To filter rows (horizontal subset) of S2 where rating > 8, write the Selection operator symbol: ',
       promptAfter: '_{rating > 8}(S2)',
       acceptedAnswers: ['σ', 'sigma', 'select'],
       displayAnswer: 'σ',
-      hint: 'Greek letter sigma (σ) denotes Selection (row filter).',
+      hint: 'Greek letter sigma (σ) denotes Selection (selects a subset of rows).',
       explanation:
-        'Selection (σ) extracts tuples from a relation that satisfy a predicate condition (e.g., σ_{rating > 8}(S2) returns Yuppy and Rusty).',
+        'Selection (σ) extracts tuples from a relation that satisfy a selection condition (e.g., σ_{rating > 8}(S2) returns Yuppy and Rusty).',
     },
     {
       id: 's22-2',
-      sectionLabel: 'Unary Operators (σ, π)',
-      promptBefore: 'To extract only the columns sname and rating (vertical subset) from S1, write the Projection symbol: ',
+      sectionLabel: 'Selection & Projection (σ, π)',
+      promptBefore: 'To extract only columns sname and rating (vertical subset) from S1, write the Projection symbol: ',
       promptAfter: '_{sname, rating}(S1)',
       acceptedAnswers: ['π', 'pi', 'project'],
       displayAnswer: 'π',
-      hint: 'Greek letter pi (π) denotes Projection (column filter).',
+      hint: 'Greek letter pi (π) denotes Projection (deletes attributes not in the projection list).',
       explanation:
-        'Projection (π) picks specified attributes (columns) and removes duplicate tuples from the result.',
+        'Projection (π) keeps only the listed attributes and eliminates any resulting duplicate tuples.',
     },
     {
       id: 's22-3',
-      sectionLabel: 'Evaluate Unary Output',
+      sectionLabel: 'Evaluate Selection Output',
       promptBefore: 'How many tuples (rows) are returned by σ_{rating > 8}(S2)? Enter a number: ',
       promptAfter: ' rows',
       acceptedAnswers: ['2', 'two'],
@@ -1026,9 +1027,9 @@ export const FILL_BLANK_S2_2: FillBlankQuiz = {
       promptAfter: ' S2 returns all sailors appearing in EITHER S1 or S2 (5 distinct sailors: 22, 28, 31, 44, 58).',
       acceptedAnswers: ['∪', 'union', 'u'],
       displayAnswer: '∪',
-      hint: 'Union combines tuples from both union-compatible relations without duplicates.',
+      hint: 'Union combines tuples from two union-compatible relations without duplicates.',
       explanation:
-        'Union (∪) combines rows from S1 and S2 into a single set of 5 unique sailors.',
+        'Union (∪) combines rows from S1 and S2 into one relation of 5 unique sailors.',
     },
     {
       id: 's22-5',
@@ -1050,27 +1051,27 @@ export const FILL_BLANK_S2_2: FillBlankQuiz = {
       displayAnswer: '−',
       hint: 'Minus / Set Difference symbol (−).',
       explanation:
-        'Set Difference (S1 − S2) removes tuples found in S2 from S1, leaving only sid 22 Dustin.',
+        'Set Difference (S1 − S2) keeps tuples in S1 that do not appear in S2, leaving only sid 22 Dustin.',
     },
     {
       id: 's22-7',
-      sectionLabel: 'Cartesian Product & Join',
-      promptBefore: 'The Cartesian Product operator S1 ',
-      promptAfter: ' R1 pairs every row of S1 (3 rows) with every row of R1 (2 rows), producing 6 rows.',
+      sectionLabel: 'Cross Product & Join',
+      promptBefore: 'The Cross Product operator S1 ',
+      promptAfter: ' R1 pairs every row of S1 (3 rows) with every row of R1 (3 rows), producing 9 rows.',
       acceptedAnswers: ['×', 'x', 'cross', 'cartesian'],
       displayAnswer: '×',
       hint: 'Cross-product symbol (×).',
       explanation:
-        'Cartesian Product (×) combines every tuple of the first relation with every tuple of the second (3 × 2 = 6 rows).',
+        'Cross Product (×) combines every tuple of the first relation with every tuple of the second (3 × 3 = 9 rows).',
     },
     {
       id: 's22-8',
-      sectionLabel: 'Cartesian Product & Join',
+      sectionLabel: 'Cross Product & Join',
       promptBefore: 'Natural Join S1 ',
       promptAfter: ' R1 automatically matches rows where the common attribute sid is equal.',
       acceptedAnswers: ['⋈', 'join', 'natural join'],
       displayAnswer: '⋈',
-      hint: 'Bowtie symbol (⋈) for Natural Join.',
+      hint: 'Bowtie symbol (⋈) for Join / Natural Join.',
       explanation:
         'Natural Join (⋈) equates attributes with identical names (here sid) and omits duplicate join columns.',
     },
@@ -1087,14 +1088,14 @@ export const FILL_BLANK_S2_2: FillBlankQuiz = {
     },
     {
       id: 's22-10',
-      sectionLabel: 'Outer Join Concept',
-      promptBefore: 'Which Outer Join variant preserves ALL tuples from S1 plus matching rows from R1 (and pads unmatched rows with NULL)? ',
+      sectionLabel: 'Outer Join Subtypes',
+      promptBefore: 'Which Outer Join variant preserves ALL tuples from S1 (including Lubber 31 with NULL bid/day) while omitting unmatched NULL row 105 from R1? ',
       promptAfter: ' Outer Join.',
-      acceptedAnswers: ['left', 'left outer', '⋈_l'],
+      acceptedAnswers: ['left', 'left outer'],
       displayAnswer: 'Left',
-      hint: 'Left, Right, or Full?',
+      hint: 'Topic 2.2 covers Left, Right, and Full Outer Joins.',
       explanation:
-        'A Left Outer Join keeps every tuple from the left table (S1, including Lubber sid 31 with NULL bid/day) even without a match in R1.',
+        'A Left Outer Join preserves every row from the left relation (S1) and pads unmatched right columns with NULL, whereas Right Outer Join preserves unmatched R1 rows like bid 105.',
     },
   ],
 };
@@ -1107,10 +1108,10 @@ export const NORMALIZATION_SCENARIOS: NormalizationScenario[] = [
     id: 'norm-1',
     title: 'Student Course & Lecturer Grade Sheet',
     context:
-      'The JTMK academic clerk keeps all registration records in one flat spreadsheet. Normalize it step by step from UNF to 3NF.',
+      'Topic 3.1 teaches reducing data redundancy and avoiding Modification (Update), Insert, and Delete anomalies. Normalize this student grade sheet from UNF → 1NF → 2NF → 3NF.',
     unnormalizedTableName: 'UNF_STUDENT_GRADE',
     repeatingGroupHint:
-      'Student 01DDT24F01 has multiple courses ("DFC20283, DFC10103") packed inside a single CourseCode cell!',
+      'Student 01DDT24F01 had repeating courses ("DFC20283, DFC10103") flattened into separate rows—select the 1NF composite key.',
     columns: [
       { name: 'StudentID', sampleValues: ['01DDT24F01', '01DDT24F01', '01DDT24F02'], stageTarget: 'key-1nf' },
       { name: 'StudentName', sampleValues: ['Aiman Zaki', 'Aiman Zaki', 'Siti Sarah'], stageTarget: 'partial-a' },
@@ -1130,20 +1131,20 @@ export const NORMALIZATION_SCENARIOS: NormalizationScenario[] = [
     transitiveCols: ['LecturerID', 'LecturerRoom'],
     factTableName: 'ENROLLMENTS',
     explanation1NF:
-      '1NF requires atomic values (one value per cell) and a unique key. Flattening repeating courses gives the composite primary key (StudentID, CourseCode).',
+      '1NF removes repeating groups so every cell holds a single atomic value and every row is uniquely identified by the composite primary key (StudentID, CourseCode).',
     explanation2NF:
-      'In 2NF, remove partial dependencies: StudentName depends only on StudentID, while CourseTitle and LecturerID depend only on CourseCode. Grade depends on BOTH keys and stays in ENROLLMENTS.',
+      '2NF eliminates partial dependencies: StudentID → StudentName belongs in STUDENTS, CourseCode → (CourseTitle, LecturerID) belongs in COURSES, and (StudentID, CourseCode) → Grade stays in ENROLLMENTS.',
     explanation3NF:
-      'In 3NF, remove transitive dependencies: LecturerRoom depends on LecturerID (a non-key attribute in COURSES), not directly on CourseCode. Move LecturerRoom into LECTURERS.',
+      '3NF eliminates transitive dependencies: CourseCode → LecturerID → LecturerRoom means LecturerRoom depends on non-key determinant LecturerID, so move it into LECTURERS to prevent update/delete anomalies.',
   },
   {
     id: 'norm-2',
     title: 'Campus Lab Equipment Booking',
     context:
-      'Lab technicians log equipment loans in a flat sheet where lab rooms depend on the lab code and items have repeating entries.',
+      'Apply Functional Dependencies to eliminate partial and transitive dependencies in the lab equipment booking sheet so insertions, updates, and deletions remain anomaly-free.',
     unnormalizedTableName: 'UNF_LAB_BOOKING',
     repeatingGroupHint:
-      'Booking B-101 lists two EquipmentIDs ("EQ-04, EQ-09") inside one row!',
+      'Booking B-101 had repeating EquipmentIDs ("EQ-04, EQ-09") flattened into rows—identify the 1NF composite key.',
     columns: [
       { name: 'BookingID', sampleValues: ['B-101', 'B-101', 'B-102'], stageTarget: 'key-1nf' },
       { name: 'BookingDate', sampleValues: ['2026-10-02', '2026-10-02', '2026-10-03'], stageTarget: 'partial-a' },
@@ -1165,9 +1166,9 @@ export const NORMALIZATION_SCENARIOS: NormalizationScenario[] = [
     explanation1NF:
       '1NF splits multi-valued EquipmentID cells into atomic rows keyed by (BookingID, EquipmentID).',
     explanation2NF:
-      '2NF separates BookingDate (depends only on BookingID) and EquipmentName + LabCode (depend only on EquipmentID), leaving QtyBorrowed in BOOKING_ITEMS.',
+      '2NF separates BookingID → BookingDate and EquipmentID → (EquipmentName, LabCode), leaving (BookingID, EquipmentID) → QtyBorrowed in BOOKING_ITEMS.',
     explanation3NF:
-      '3NF isolates LabSupervisor because LabCode -> LabSupervisor is a transitive dependency through a non-key column.',
+      '3NF isolates LabSupervisor because EquipmentID → LabCode → LabSupervisor is a transitive dependency through a non-key attribute.',
   },
 ];
 
@@ -1180,7 +1181,7 @@ export const MCQ_S3_2A: McqQuiz = {
   title: 'Topic 3.2 ERD in Database Development',
   subtitle: 'Visual ERD Notation & Attribute Quiz · 10 Questions (100 pts)',
   instructions:
-    'Inspect each Peter Chen ERD notation exhibit from Topic 3.2 and choose the accurate classification.',
+    'Inspect each Peter Chen ERD notation exhibit from Topic 3.2 slides and choose the accurate classification.',
   questions: [
     {
       id: 's32a-1',
@@ -1192,7 +1193,7 @@ export const MCQ_S3_2A: McqQuiz = {
         'A Strong Entity (an object or concept with independent existence)',
         'A Derived Attribute calculated at runtime',
         'A Relationship Verb connecting two tables',
-        'A Multi-valued Attribute such as PhoneNo',
+        'A Multi-valued Attribute such as RArea',
       ],
       correctIndex: 0,
       explanation:
@@ -1202,16 +1203,16 @@ export const MCQ_S3_2A: McqQuiz = {
       id: 's32a-2',
       tag: 'Entity Classification',
       question:
-        'Topic 3.2 distinguishes Physical Entities from Conceptual Entities. Which pair are examples of Conceptual Entities (abstract concepts rather than physical objects)?',
+        'Topic 3.2 Slide 8 distinguishes Physical Existence entities (Person, Car, House, Employees) from Conceptual Existence entities. Which list shows ONLY Conceptual Existence entities?',
       options: [
-        'Student and Lecturer',
-        'Course, Registration, and Subject',
-        'Room, Building, and Car',
-        'Printer and Textbook',
+        'House, Car, and Employee',
+        'Job, Course, and Event',
+        'Person, Building, and Car',
+        'House and Room',
       ],
       correctIndex: 1,
       explanation:
-        'Physical entities (Person, Building, Car) have physical existence, whereas Conceptual entities (Course, Subject, Registration, Flight) represent abstract concepts or events.',
+        'Physical entities (Person, Car, House, Employees) have physical existence, whereas Conceptual entities (Job, Course, Event) represent abstract concepts.',
     },
     {
       id: 's32a-3',
@@ -1223,11 +1224,11 @@ export const MCQ_S3_2A: McqQuiz = {
         'Because ROOM cannot have any attributes of its own',
         'Because ROOM depends on HOUSE (HouseID) for its identification and existence',
         'Because ROOM always has a 1:1 relationship with HOUSE',
-        'Because ROOM is a derived calculation from HOUSE.Area',
+        'Because ROOM is a derived calculation from HOUSE',
       ],
       correctIndex: 1,
       explanation:
-        'A Weak Entity depends on an identifying Strong Entity (e.g., RoomNo alone is ambiguous across houses without HouseID) and is drawn with a double rectangle.',
+        'A Weak Entity depends on an identifying Strong Entity (e.g., RoomNo alone cannot identify a room without HouseID) and is drawn with a double rectangle.',
     },
     {
       id: 's32a-4',
@@ -1243,101 +1244,101 @@ export const MCQ_S3_2A: McqQuiz = {
       ],
       correctIndex: 1,
       explanation:
-        'A Composite Attribute can be subdivided into smaller independent component attributes (e.g., Name → FirstName + LastName, or Address → Street + City + Postcode).',
+        'A Composite Attribute can be divided into smaller independent component attributes (e.g., Name → FirstName + LastName, or Address → Street + City + State + PostalCode).',
     },
     {
       id: 's32a-5',
       tag: 'Derived Attribute',
       diagramType: 'derived-attr',
       question:
-        'Notice the dashed/dotted ellipse labeled Age linked to BirthDate. What does a dashed oval indicate in an ERD?',
+        'Notice the dashed ellipse labeled Age linked beside BirthDate. What does a dashed oval indicate in an ERD?',
       options: [
         'A Primary Key that can be NULL',
-        'A Derived Attribute whose value is computed from another stored attribute',
-        'A Multi-valued Attribute storing an array of values',
+        'A Derived Attribute whose value is calculated from another stored attribute',
+        'A Multi-valued Attribute storing a list of values',
         'An optional Foreign Key',
       ],
       correctIndex: 1,
       explanation:
-        'Derived Attributes (drawn as dashed ovals) are calculated from stored data (such as calculating Age from BirthDate and the current date).',
+        'Derived Attributes (drawn as dashed ovals) are computed from stored data (such as Age derived from BirthDate, or P_age/C_age in Diagram 5).',
     },
     {
       id: 's32a-6',
       tag: 'Multi-valued Attribute',
       diagramType: 'multivalue-attr',
       question:
-        'What does the double-bordered oval around PhoneNo / RArea signify in Peter Chen ERD notation?',
+        'What does the double-bordered oval around RArea (Research Area) on SCIENTIST signify in Peter Chen ERD notation?',
       options: [
-        'Multi-valued Attribute (an entity instance can have multiple values for this attribute)',
+        'Multi-valued Attribute (one Scientist can specialize in multiple research areas)',
         'Weak Entity Primary Key',
-        'Foreign Key pointing to another entity',
-        'Derived total computed from another table',
+        'Foreign Key pointing to Invention',
+        'Derived total computed from another entity',
       ],
       correctIndex: 0,
       explanation:
-        'A Double Oval denotes a Multi-valued Attribute—for instance, one Student or Customer can have multiple PhoneNo values.',
+        'A Double Oval denotes a Multi-valued Attribute—in Diagram 4 of Topic 3.2, one Scientist can have multiple Research Areas (RArea).',
     },
     {
       id: 's32a-7',
       tag: 'Simple Attribute',
       question:
-        'Which attribute of a STUDENT entity is a Simple (Atomic) attribute that cannot be meaningfully subdivided further?',
+        'Which attribute of an entity is a Simple (Single-valued / Atomic) attribute that cannot be meaningfully subdivided further?',
       options: [
-        'FullAddress (Street, City, Postcode)',
+        'Address (Street, City, State, PostalCode)',
         'FullName (FirstName, LastName)',
-        'Gender or CreditHour',
-        'EmergencyContacts (multiple phone numbers)',
+        'Gender or Country',
+        'RArea (multiple research specializations)',
       ],
       correctIndex: 2,
       explanation:
-        'Simple attributes like Gender, Age, or CreditHour hold a single indivisible value and are not split into sub-attributes.',
+        'Simple attributes hold a single indivisible value and are not split into smaller component ovals.',
     },
     {
       id: 's32a-8',
-      tag: 'Relationship Attribute',
+      tag: 'Relationship Attributes',
       diagramType: 'relationship-attr',
       question:
-        'In the exhibit, Student "enrolls in" Course, and Enroll_Date is attached to the diamond. What is Enroll_Date called?',
+        'In the exhibit from Topic 3.2 Slide 25, STUDENT "Enrolls" COURSE carries Enroll_ID and Date on the diamond. What are Enroll_ID and Date here?',
       options: [
-        'A Weak Entity',
-        'A Descriptive Attribute (attribute of a Relationship)',
-        'A Transitive Key',
-        'A Superkey',
+        'Weak Entities',
+        'Attributes attached to a Relationship',
+        'Transitive Keys',
+        'Composite Attributes of STUDENT',
       ],
       correctIndex: 1,
       explanation:
-        'Relationships—especially M:N relationships—can carry descriptive attributes (such as Enroll_Date or Grade) describing the interaction between entities.',
+        'Relationships—especially M:N relationships like Student enrolls Course—can hold their own descriptive attributes such as Enroll_ID and Date.',
     },
     {
       id: 's32a-9',
-      tag: 'Slide Diagram Analysis',
-      diagramType: 'diagram-student-study-course',
+      tag: 'Slide Diagram 4 Analysis',
+      diagramType: 'diagram-scientist-invention',
       question:
-        'Inspect Diagram 4 (Student — Study — Course). Which item acts as the Relationship connecting the two entities?',
+        'Inspect Diagram 4 from Topic 3.2 (Scientist — Invents — Invention). Which element is a Composite Attribute?',
       options: [
-        'Student',
-        'Course',
-        'Study (the diamond)',
-        'Stu_Id (the underlined oval)',
+        'SID (underlined oval)',
+        'Invents (the diamond)',
+        'SNam (branching into FName and LName)',
+        'Invention (the rectangle)',
       ],
       correctIndex: 2,
       explanation:
-        'In Diagram 4, Student and Course are Entities (rectangles), Stu_Id is the underlined Key Attribute, and Study is the Relationship diamond.',
+        'In Diagram 4, Scientist and Invention are Entities, Invents is the Relationship diamond, SID and IID are Key Attributes, and SNam is a Composite Attribute divided into FName and LName.',
     },
     {
       id: 's32a-10',
-      tag: 'ER Modeling Process',
+      tag: 'Peter Chen Symbols',
       question:
-        'According to Topic 3.2, what is the recommended order of steps when building an ERD from a business scenario?',
+        'According to the Peter Chen ERD symbols summary in Topic 3.2 Slide 40, what does a DOUBLE-BORDERED DIAMOND represent?',
       options: [
-        'Write SQL INSERT statements first, then draw ovals',
-        'Identify Entities → Identify Relationships → Identify Attributes & Keys → Determine Cardinality',
-        'Determine Cardinality first before naming any entities',
-        'Create Physical disk indexes before Conceptual design',
+        'Derived Attribute',
+        'Weak (Identifying) Relationship',
+        'Composite Attribute',
+        'Multi-valued Attribute',
       ],
       correctIndex: 1,
       explanation:
-        'Topic 3.2 outlines identifying Entities, then Relationships, then Attributes & Primary Keys, and finally refining Cardinality constraints.',
+        'Topic 3.2 Slide 40 summarizes Peter Chen symbols: Weak Entity (double rectangle), Weak Relationship (double diamond), Multivalued Attribute (double oval), and Derived Attribute (dashed oval).',
     },
   ],
 };
@@ -1399,9 +1400,9 @@ export const ERD_SCENARIOS: ErdScenario[] = [
     relationshipVerb: 'registers for',
     verbOptions: ['registers for', 'supervises', 'issues'],
     mnResolutionNote:
-      'M:N relationships cannot be implemented directly in relational tables—resolve with an associative bridge entity ENROLLMENT (StudentID FK, CourseCode FK, Grade).',
+      'M:N relationships are resolved by breaking M:N into two 1:M relationships via a composite / associative bridge entity ENROLLMENT (StudentID FK, CourseCode FK).',
     explanation:
-      'Because one student takes many courses and one course has many students (M:N), neither table holds the other’s FK directly; an associative entity ENROLLMENT resolves it.',
+      'Because one student takes many courses and one course has many students (M:N), neither table holds the other’s FK directly; a composite entity ENROLLMENT splits it into two 1:M links.',
   },
   {
     id: 'erd-3',
@@ -1433,31 +1434,31 @@ export const ERD_SCENARIOS: ErdScenario[] = [
   },
   {
     id: 'erd-4',
-    title: 'Library Member & Book Loan',
+    title: 'Customer & Order (Slide Case Study)',
     businessRule:
-      'One library member may make many book loan transactions over time, while each loan receipt belongs to a single member.',
+      'One customer may place many orders over time, while each order belongs to exactly one customer.',
     entityA: {
-      name: 'MEMBER',
+      name: 'CUSTOMER',
       attributes: [
-        { name: 'MemberID', sample: 'M-4012', expectedRole: 'PK' },
-        { name: 'MemberName', sample: 'Hafizuddin', expectedRole: 'none' },
-        { name: 'Email', sample: 'hafiz@puo.edu.my', expectedRole: 'none' },
+        { name: 'CustID', sample: 'C-4012', expectedRole: 'PK' },
+        { name: 'CustName', sample: 'Hafizuddin', expectedRole: 'none' },
+        { name: 'CustCity', sample: 'Ipoh', expectedRole: 'none' },
       ],
     },
     entityB: {
-      name: 'LOAN',
+      name: 'ORDER',
       attributes: [
-        { name: 'LoanID', sample: 'LN-904', expectedRole: 'PK' },
-        { name: 'LoanDate', sample: '2026-11-10', expectedRole: 'none' },
-        { name: 'MemberID', sample: 'M-4012', expectedRole: 'FK' },
+        { name: 'OrderID', sample: 'ORD-904', expectedRole: 'PK' },
+        { name: 'OrderDate', sample: '2026-11-10', expectedRole: 'none' },
+        { name: 'CustID', sample: 'C-4012', expectedRole: 'FK' },
       ],
     },
     correctCardinality: '1:M',
-    relationshipVerb: 'makes',
-    verbOptions: ['makes', 'owns', 'merges'],
-    mnResolutionNote: 'Direct 1:M link: MemberID (1-side PK) becomes the Foreign Key in LOAN (M-side).',
+    relationshipVerb: 'places',
+    verbOptions: ['places', 'owns', 'merges'],
+    mnResolutionNote: 'Direct 1:M link: CustID (1-side PK) becomes the Foreign Key in ORDER (M-side).',
     explanation:
-      'One MEMBER makes many LOANs (1:M). The Foreign Key always goes into the "Many" side table (LOAN).',
+      'One CUSTOMER places many ORDERs (1:M). The Foreign Key always goes into the "Many" side table (ORDER).',
   },
 ];
 
@@ -1658,26 +1659,27 @@ export const SQL_CHALLENGES: SqlChallenge[] = [
   },
   {
     id: 'sql-6',
-    title: 'Link CLUBS to LECTURERS (FK)',
+    title: 'Link COURSES to LECTURERS (FK)',
     category: 'DDL',
     subtopicKey: 's4_1',
     clo: 'CLO 3',
     brief:
-      'Use ALTER TABLE on CLUBS to add a FOREIGN KEY constraint on AdvisorID referencing LECTURERS(LecturerID).',
-    hint: 'ALTER TABLE CLUBS ADD FOREIGN KEY (AdvisorID) REFERENCES LECTURERS(LecturerID);',
-    starterSql: 'ALTER TABLE CLUBS\n',
+      'Use ALTER TABLE on COURSES to add a FOREIGN KEY constraint on LecturerID referencing LECTURERS(LecturerID).',
+    hint: 'ALTER TABLE COURSES ADD FOREIGN KEY (LecturerID) REFERENCES LECTURERS(LecturerID);',
+    starterSql: 'ALTER TABLE COURSES\n',
     tokenBank: [
-      'ALTER TABLE CLUBS',
-      'ADD FOREIGN KEY (AdvisorID)',
+      'ALTER TABLE COURSES',
+      'ADD FOREIGN KEY (LecturerID)',
       'REFERENCES LECTURERS(LecturerID);',
     ],
     expectedCheck: {
       type: 'ddl-fk',
-      expectedTableName: 'CLUBS',
+      expectedTableName: 'COURSES',
+      requiredColumns: ['LecturerID'],
       requiredKeywords: ['ALTER', 'FOREIGN KEY', 'REFERENCES', 'LECTURERS'],
     },
     explanation:
-      'Foreign key constraints enforce referential integrity so every AdvisorID in CLUBS must correspond to a valid LecturerID in LECTURERS.',
+      'Foreign key constraints enforce referential integrity so every LecturerID in COURSES must correspond to a valid LecturerID in LECTURERS.',
   },
 ];
 
@@ -1710,7 +1712,7 @@ export const MCQ_S5_1A: McqQuiz = {
       options: ['Atomicity', 'Consistency', 'Isolation', 'Durability'],
       correctIndex: 3,
       explanation:
-        'Durability ensures committed changes are permanently recorded in non-volatile storage via transaction logs.',
+        'Durability ensures committed changes are permanently recorded in non-volatile storage and survive system failures.',
     },
     {
       id: 's51a-3',
@@ -1719,13 +1721,13 @@ export const MCQ_S5_1A: McqQuiz = {
         'A bank settles thousands of overnight cheque clearings at 2:00 AM without interactive user intervention. Which Transaction Processing System (TPS) type is this?',
       options: [
         'Batch Processing System',
-        'Real-Time Interactive Processing',
+        'Real-Time Interactive Processing (OLTP)',
         'Distributed Locking Engine',
         'OLAP Data Cube',
       ],
       correctIndex: 0,
       explanation:
-        'Batch Processing collects transactions over time and executes them together as a scheduled batch (e.g., payroll or overnight bank clearing).',
+        'Batch Processing collects transactions over time and executes them together as a scheduled batch, whereas Real-Time (OLTP) responds immediately (e.g., ATM, online shopping).',
     },
     {
       id: 's51a-4',
@@ -1735,7 +1737,7 @@ export const MCQ_S5_1A: McqQuiz = {
       options: ['SAVEPOINT', 'ROLLBACK', 'COMMIT', 'CHECKPOINT'],
       correctIndex: 2,
       explanation:
-        'COMMIT finalizes the transaction and makes all changes permanent, whereas ROLLBACK undoes uncommitted changes.',
+        'COMMIT ends the transaction and makes all changes permanent, whereas ROLLBACK undoes uncommitted changes.',
     },
     {
       id: 's51a-5',
@@ -1767,7 +1769,7 @@ export const MCQ_S5_1A: McqQuiz = {
       ],
       correctIndex: 1,
       explanation:
-        'Uncommitted Data (Dirty Read) occurs when T2 reads intermediate data modified by T1 before T1 commits, and T1 later rolls back.',
+        'Uncommitted Data occurs when T2 accesses data modified by T1 before T1 commits, and T1 later rolls back.',
     },
     {
       id: 's51a-7',
@@ -1776,20 +1778,20 @@ export const MCQ_S5_1A: McqQuiz = {
         'T1 calculates SUM(Balance) across accounts A, B, and C. After T1 reads Account A, T2 transfers RM100 from Account C to Account A and commits. T1 then reads C and gets an understated total!',
       question: 'Which concurrency anomaly does this describe?',
       options: [
-        'Inconsistent Retrieval (Non-repeatable / Phantom Summary)',
+        'Inconsistent Retrieval',
         'Binary Lock Starvation',
         'Checkpoint Failure',
         'Media Failure',
       ],
       correctIndex: 0,
       explanation:
-        'Inconsistent Retrieval occurs when a read-only aggregation reads some items before a concurrent update commits and other items afterward.',
+        'Inconsistent Retrieval occurs when a transaction calculates summary/aggregate functions over a set of data while other transactions concurrently update parts of that data.',
     },
     {
       id: 's51a-8',
       tag: 'Lock Granularity',
       question:
-        'Order the DBMS lock granularity levels from COARSEST (fewest locks, least concurrency) to FINEST (most locks, highest concurrency):',
+        'Order the 5 DBMS lock granularity levels from COARSEST (fewest locks, least concurrency) to FINEST (most locks, highest concurrency):',
       options: [
         'Field → Row → Page → Table → Database',
         'Database → Table → Page → Row → Field',
@@ -1798,37 +1800,37 @@ export const MCQ_S5_1A: McqQuiz = {
       ],
       correctIndex: 1,
       explanation:
-        'Database-level locking is the coarsest granularity, narrowing down through Table, Page, Row (tuple), and Field (attribute).',
+        'Database-level locking is the coarsest granularity, narrowing down through Table, Page (most frequently used in multi-user DBMS), Row, and Field.',
     },
     {
       id: 's51a-9',
       tag: 'Shared vs Exclusive Locks',
       question:
-        'Why do modern DBMS engines use Shared (S) and Exclusive (X) locks instead of simple Binary (0/1) locks?',
+        'Why do multi-user DBMS engines use Shared (S) and Exclusive (X) locks instead of simple Binary (0/1) locks?',
       options: [
-        'Shared locks allow multiple concurrent readers to read the same item simultaneously without blocking each other',
+        'Shared locks allow multiple concurrent transactions to read the same data item simultaneously without blocking each other',
         'Exclusive locks allow two writers to overwrite the same row simultaneously',
         'Binary locks automatically prevent all deadlocks',
         'Shared locks disable ACID Atomicity',
       ],
       correctIndex: 0,
       explanation:
-        'Multiple transactions can hold Shared (Read) locks at once, while an Exclusive (Write) lock blocks all other reads and writes.',
+        'Under the Mutual Exclusive Rule, multiple transactions can hold Shared (read-only) locks at once, while an Exclusive (X) lock permits only one transaction for writing.',
     },
     {
       id: 's51a-10',
       tag: 'Two-Phase Locking & Deadlock',
       question:
-        'In Two-Phase Locking (2PL), what rule governs the Growing Phase and Shrinking Phase, and what risk can 2PL still introduce?',
+        'In Two-Phase Locking (2PL), what rule governs the Growing Phase and Shrinking Phase, and what risk does 2PL NOT prevent?',
       options: [
-        'A transaction acquires locks only in the Growing Phase and releases them only in the Shrinking Phase; it still risks Deadlock (e.g. T1 waits on T2 while T2 waits on T1)',
+        'A transaction acquires locks only in the Growing Phase and releases them only in the Shrinking Phase; it does NOT prevent Deadlocks (wait for exclusive locks)',
         'A transaction releases locks before acquiring new ones; it prevents all deadlocks automatically',
         'Locks are only held during COMMIT; it causes Dirty Reads',
         'Only Table-level locks are allowed in 2PL',
       ],
       correctIndex: 0,
       explanation:
-        '2PL guarantees serializability via Growing (acquire only) and Shrinking (release only) phases, though mutual circular waits can create a Deadlock resolved by aborting one victim transaction.',
+        '2PL guarantees serializability via Growing (acquire only) and Shrinking (release only) phases, though circular waits for exclusive locks can cause a Deadlock ("deadly embrace").',
     },
   ],
 };
@@ -1842,53 +1844,64 @@ export const FILL_BLANK_S5_1B: FillBlankQuiz = {
   title: 'Topic 5.1 Database Transaction Management (Backup & Recovery)',
   subtitle: 'Crash Timeline & Recovery Lab · 10 Prompts (100 pts)',
   instructions:
-    'Inspect the Crash Recovery Timeline (T1–T5) adapted from Topic 5 Additional Notes. Determine the correct recovery concepts and whether each transaction requires NO RECOVERY, REDO, or UNDO.',
-  wordBank: ['WAL', 'Transaction Log', 'Checkpoint', 'NO RECOVERY', 'REDO', 'UNDO', 'Media', 'Cold', 'Warm', 'Differential'],
+    'Inspect the Crash Recovery Timeline (T1–T5) from Topic 5 Additional Notes. Complete each prompt covering Transaction Log, Write-Ahead Log rule, Checkpoints, Backwards/Forwards recovery, and Media Failures.',
+  wordBank: [
+    'Transaction Log',
+    'WAL',
+    'Checkpoint',
+    'NO RECOVERY',
+    'REDO',
+    'UNDO',
+    'Media',
+    'Backwards',
+    'System',
+    'Database Backup',
+  ],
   exhibitKind: 'recovery-timeline',
   questions: [
     {
       id: 's51b-1',
       sectionLabel: 'Logging & Checkpoints',
-      promptBefore: 'The sequential file recording BEFORE and AFTER images plus BEGIN, COMMIT, and ABORT entries for every transaction is the ',
+      promptBefore: 'The sequential file stored on disk that records every transaction’s updates (before/after images, COMMIT, etc.) is the ',
       promptAfter: '.',
-      acceptedAnswers: ['transaction log', 'log', 'redo log'],
+      acceptedAnswers: ['transaction log', 'log'],
       displayAnswer: 'Transaction Log',
-      hint: 'Two-word term: records every database modification before disk writes.',
+      hint: 'Two-word term: records every database modification to enable recovery.',
       explanation:
-        'The Transaction Log tracks transaction boundaries and before/after data values so the DBMS can UNDO or REDO work after failure.',
+        'The Transaction Log stores transaction events and before/after values so the DBMS can perform UNDO or REDO recovery.',
     },
     {
       id: 's51b-2',
       sectionLabel: 'Logging & Checkpoints',
-      promptBefore: 'Under the Write-Ahead Log (',
-      promptAfter: ') protocol, log records MUST be flushed to stable storage BEFORE modified data pages are written to disk.',
+      promptBefore: 'According to the Write-Ahead Log (',
+      promptAfter: ') rule, when a transaction commits, its log entry MUST be written to the transaction log BEFORE COMMIT is completed.',
       acceptedAnswers: ['wal', 'write-ahead log', 'write ahead log'],
       displayAnswer: 'WAL',
       hint: 'Three-letter abbreviation for Write-Ahead Log.',
       explanation:
-        'WAL guarantees recovery is always possible because the log record exists on disk before any dirty data page overwrites disk blocks.',
+        'The Write-Ahead Log (WAL) rule guarantees a committed transaction’s updates exist in the transaction log before COMMIT completes.',
     },
     {
       id: 's51b-3',
       sectionLabel: 'Logging & Checkpoints',
-      promptBefore: 'A ',
-      promptAfter: ' periodically flushes all dirty buffer pages to disk and writes a sync marker to the log so recovery does not scan from the beginning of time.',
+      promptBefore: 'Periodically, the DBMS performs a ',
+      promptAfter: ' by writing all updated buffers/committed transactions to disk and recording currently active transactions in the log.',
       acceptedAnswers: ['checkpoint'],
       displayAnswer: 'Checkpoint',
-      hint: 'Look at the vertical line marked "Last Checkpoint" on the timeline.',
+      hint: 'Look at the dashed vertical marker "Last Checkpoint" on the timeline.',
       explanation:
-        'A Checkpoint forces modified buffers to disk and marks a recovery boundary so transactions committed earlier need no replay.',
+        'A Checkpoint flushes committed updates to disk and notes active transactions so recovery only scans work since the checkpoint.',
     },
     {
       id: 's51b-4',
       sectionLabel: 'Timeline T1–T5 Analysis',
-      promptBefore: 'Transaction T1 committed BEFORE the Last Checkpoint. At system failure, T1 needs ',
+      promptBefore: 'Transaction T1 committed BEFORE the Last Checkpoint. At system failure, T1 requires ',
       promptAfter: '.',
       acceptedAnswers: ['no recovery', 'none', 'nothing'],
       displayAnswer: 'NO RECOVERY',
-      hint: 'All of T1’s changes were already flushed to disk at the Last Checkpoint!',
+      hint: 'All of T1’s committed changes were already written to disk at the Last Checkpoint.',
       explanation:
-        'Because T1 committed prior to the Last Checkpoint, its updates are already safely stored on disk (No Recovery required).',
+        'Because T1 committed prior to the Last Checkpoint, its changes are safely stored on disk (No Recovery needed).',
     },
     {
       id: 's51b-5',
@@ -1897,20 +1910,20 @@ export const FILL_BLANK_S5_1B: FillBlankQuiz = {
       promptAfter: '.',
       acceptedAnswers: ['redo', 'roll forward'],
       displayAnswer: 'REDO',
-      hint: 'T2 committed, so its post-checkpoint updates must be re-applied from the log.',
+      hint: 'T2 committed after the checkpoint, so its updates must be re-applied from the log.',
       explanation:
-        'Committed transactions whose writes happened after the last checkpoint (T2) must be REDOne using after-images.',
+        'Committed transactions that finished after the last checkpoint (T2) must be REDOne using after-images.',
     },
     {
       id: 's51b-6',
       sectionLabel: 'Timeline T1–T5 Analysis',
-      promptBefore: 'Transaction T3 started before the Checkpoint and was STILL RUNNING (uncommitted) when System Failure struck. It requires ',
-      promptAfter: '.',
+      promptBefore: 'Transaction T3 started before the Checkpoint and was STILL ACTIVE (uncommitted) when System Failure occurred. It requires ',
+      promptAfter: ' and restart.',
       acceptedAnswers: ['undo', 'rollback', 'roll back'],
       displayAnswer: 'UNDO',
-      hint: 'T3 never committed, so Atomicity requires rolling back its partial writes.',
+      hint: 'T3 never committed before the crash, so Atomicity requires rolling it back.',
       explanation:
-        'Uncommitted transactions active at the instant of crash (T3) must be UNDOne using before-images and restarted.',
+        'Incomplete transactions active at failure time (T3) must be UNDOne and restarted.',
     },
     {
       id: 's51b-7',
@@ -1921,40 +1934,40 @@ export const FILL_BLANK_S5_1B: FillBlankQuiz = {
       displayAnswer: 'REDO',
       hint: 'T4 committed after the checkpoint, just before the crash.',
       explanation:
-        'T4 committed after the checkpoint so its committed durability must be guaranteed by REDOing its log entries.',
+        'T4 committed after the checkpoint, so its updates must be REDOne to preserve Durability.',
     },
     {
       id: 's51b-8',
       sectionLabel: 'Timeline T1–T5 Analysis',
       promptBefore: 'Transaction T5 started AFTER the Checkpoint and was still active (uncommitted) at System Failure. Recovery action for T5 is ',
-      promptAfter: '.',
+      promptAfter: ' and restart.',
       acceptedAnswers: ['undo', 'rollback', 'roll back'],
       displayAnswer: 'UNDO',
       hint: 'Uncommitted work at crash time must always be undone.',
       explanation:
-        'T5 never reached COMMIT before the crash, so its partial updates are rolled back via UNDO.',
+        'T5 never committed before the failure, so its partial updates are rolled back via UNDO and restarted.',
     },
     {
       id: 's51b-9',
-      sectionLabel: 'Backup & Failure Types',
-      promptBefore: 'Hard disk head crashes or corrupted storage sectors that destroy the physical database files are classified as ',
-      promptAfter: ' Failure.',
+      sectionLabel: 'System vs Media Failures',
+      promptBefore: 'Disk crashes that damage physical database files or the transaction log on disk are classified as ',
+      promptAfter: ' failures (requiring restoration from a Database Backup).',
       acceptedAnswers: ['media', 'media failure'],
       displayAnswer: 'Media',
-      hint: 'Requires restoring from a physical Database Backup + Transaction Log.',
+      hint: 'Contrasted with System failures (software/power crashes where disks remain undamaged).',
       explanation:
-        'Media Failure damages disk hardware or storage files, requiring restoration from a Database Backup followed by replaying the log.',
+        'Media failures occur when disk hardware fails and damages stored data or logs, whereas System failures leave disk storage intact.',
     },
     {
       id: 's51b-10',
-      sectionLabel: 'Backup & Failure Types',
-      promptBefore: 'A ',
-      promptAfter: ' backup backs up the database while it is shut down / offline, whereas a Hot backup runs while the database remains online.',
-      acceptedAnswers: ['cold', 'cold backup', 'offline'],
-      displayAnswer: 'Cold',
-      hint: 'Opposite of a Hot backup.',
+      sectionLabel: 'Transaction Recovery',
+      promptBefore: 'In Transaction Recovery, using UNDO to roll back incomplete transactions is called ',
+      promptAfter: ' recovery (while REDO is called forwards recovery).',
+      acceptedAnswers: ['backwards', 'backward', 'backwards recovery'],
+      displayAnswer: 'Backwards',
+      hint: 'Opposite of forwards recovery.',
       explanation:
-        'Cold backups occur with the DBMS offline for guaranteed consistency; Hot backups occur online using transaction logs.',
+        'Topic 5 Additional Notes define UNDO as backwards recovery (undoing incomplete transactions) and REDO as forwards recovery (re-applying committed updates).',
     },
   ],
 };

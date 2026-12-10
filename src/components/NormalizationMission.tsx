@@ -316,9 +316,9 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
 
       {/* Raw Sample Data Table */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-mono font-semibold text-slate-700">
-            Sample Records ({stage === '1NF' ? 'UNF Anomaly Detected' : 'Flattened 1NF Rows'})
+            Sample Records ({stage === '1NF' ? 'Repeating Groups Flattened -> Select 1NF Composite PK' : '1NF Atomic Table'})
           </span>
           {stage === '1NF' && (
             <span className="text-xs text-amber-700 font-medium">

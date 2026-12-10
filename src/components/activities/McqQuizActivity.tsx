@@ -42,16 +42,22 @@ const ErdExhibitSvg: React.FC<{ type: ErdExhibitDiagramType }> = ({ type }) => {
       )}
 
       {type === 'weak-entity' && (
-        <svg viewBox="0 0 380 115" className="w-full max-w-sm h-auto" aria-label="Weak entity double rectangle ROOM connected to HOUSE">
-          <rect x="20" y="36" width="96" height="42" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2.5" />
-          <text x="68" y="62" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">HOUSE</text>
-          <line x1="116" y1="57" x2="150" y2="57" stroke="#94A3B8" strokeWidth="2" />
-          <polygon points="182,31 218,57 182,83 146,57" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
-          <text x="182" y="61" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontFamily="JetBrains Mono, monospace">Has</text>
-          <line x1="218" y1="57" x2="250" y2="57" stroke="#94A3B8" strokeWidth="2" />
-          <rect x="250" y="32" width="110" height="50" rx="4" fill="#1E293B" stroke="#FBBF24" strokeWidth="2.5" />
-          <rect x="256" y="38" width="98" height="38" rx="2" fill="none" stroke="#FBBF24" strokeWidth="2" />
-          <text x="305" y="62" textAnchor="middle" fill="#FDE68A" fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">ROOM</text>
+        <svg viewBox="0 0 380 140" className="w-full max-w-sm h-auto" aria-label="Weak entity double rectangle ROOM connected to HOUSE">
+          <ellipse cx="68" cy="20" rx="44" ry="14" fill="#0F172A" stroke="#60A5FA" strokeWidth="1.5" />
+          <text x="68" y="24" textAnchor="middle" fill="#E2E8F0" fontSize="10" fontFamily="JetBrains Mono, monospace" textDecoration="underline">HouseID</text>
+          <line x1="68" y1="34" x2="68" y2="60" stroke="#94A3B8" strokeWidth="1.5" />
+          <rect x="20" y="60" width="96" height="42" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2.5" />
+          <text x="68" y="86" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">HOUSE</text>
+          <line x1="116" y1="81" x2="150" y2="81" stroke="#94A3B8" strokeWidth="2" />
+          <polygon points="182,55 218,81 182,107 146,81" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
+          <text x="182" y="85" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontFamily="JetBrains Mono, monospace">Has</text>
+          <line x1="218" y1="81" x2="250" y2="81" stroke="#94A3B8" strokeWidth="2" />
+          <ellipse cx="305" cy="20" rx="44" ry="14" fill="#0F172A" stroke="#FBBF24" strokeWidth="1.5" />
+          <text x="305" y="24" textAnchor="middle" fill="#FDE68A" fontSize="10" fontFamily="JetBrains Mono, monospace" strokeDasharray="3 2">RoomNo</text>
+          <line x1="305" y1="34" x2="305" y2="56" stroke="#94A3B8" strokeWidth="1.5" />
+          <rect x="250" y="56" width="110" height="50" rx="4" fill="#1E293B" stroke="#FBBF24" strokeWidth="2.5" />
+          <rect x="256" y="62" width="98" height="38" rx="2" fill="none" stroke="#FBBF24" strokeWidth="2" />
+          <text x="305" y="86" textAnchor="middle" fill="#FDE68A" fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">ROOM</text>
         </svg>
       )}
 
@@ -85,26 +91,29 @@ const ErdExhibitSvg: React.FC<{ type: ErdExhibitDiagramType }> = ({ type }) => {
       )}
 
       {type === 'multivalue-attr' && (
-        <svg viewBox="0 0 340 115" className="w-full max-w-sm h-auto" aria-label="Multi-valued attribute PhoneNo rendered as double oval">
+        <svg viewBox="0 0 340 115" className="w-full max-w-sm h-auto" aria-label="Multi-valued attribute RArea rendered as double oval on Scientist">
           <rect x="110" y="66" width="120" height="36" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
-          <text x="170" y="89" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">CUSTOMER</text>
+          <text x="170" y="89" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">SCIENTIST</text>
           <line x1="170" y1="66" x2="170" y2="48" stroke="#94A3B8" strokeWidth="2" />
           <ellipse cx="170" cy="28" rx="64" ry="20" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
           <ellipse cx="170" cy="28" rx="58" ry="15" fill="none" stroke="#34D399" strokeWidth="1.5" />
-          <text x="170" y="32" textAnchor="middle" fill="#A7F3D0" fontSize="11" fontFamily="JetBrains Mono, monospace">PhoneNo</text>
+          <text x="170" y="32" textAnchor="middle" fill="#A7F3D0" fontSize="11" fontFamily="JetBrains Mono, monospace">RArea</text>
         </svg>
       )}
 
       {type === 'relationship-attr' && (
-        <svg viewBox="0 0 380 120" className="w-full max-w-sm h-auto" aria-label="Descriptive attribute Enroll_Date attached to Enrolls diamond">
+        <svg viewBox="0 0 380 120" className="w-full max-w-sm h-auto" aria-label="Descriptive attributes Enroll_ID and Date attached to Enrolls diamond">
           <rect x="18" y="64" width="96" height="38" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
           <text x="66" y="88" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">STUDENT</text>
           <line x1="114" y1="83" x2="152" y2="83" stroke="#94A3B8" strokeWidth="2" />
           <polygon points="190,57 228,83 190,109 152,83" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
           <text x="190" y="87" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontFamily="JetBrains Mono, monospace">Enrolls</text>
-          <line x1="190" y1="57" x2="190" y2="38" stroke="#94A3B8" strokeWidth="1.5" />
-          <ellipse cx="190" cy="22" rx="58" ry="16" fill="#0F172A" stroke="#FBBF24" strokeWidth="2" />
-          <text x="190" y="26" textAnchor="middle" fill="#FDE68A" fontSize="11" fontFamily="JetBrains Mono, monospace">Enroll_Date</text>
+          <line x1="190" y1="57" x2="138" y2="36" stroke="#94A3B8" strokeWidth="1.5" />
+          <line x1="190" y1="57" x2="242" y2="36" stroke="#94A3B8" strokeWidth="1.5" />
+          <ellipse cx="132" cy="22" rx="48" ry="15" fill="#0F172A" stroke="#FBBF24" strokeWidth="2" />
+          <text x="132" y="26" textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontFamily="JetBrains Mono, monospace" textDecoration="underline">Enroll_ID</text>
+          <ellipse cx="248" cy="22" rx="40" ry="15" fill="#0F172A" stroke="#FBBF24" strokeWidth="2" />
+          <text x="248" y="26" textAnchor="middle" fill="#FDE68A" fontSize="10.5" fontFamily="JetBrains Mono, monospace">Date</text>
           <line x1="228" y1="83" x2="266" y2="83" stroke="#94A3B8" strokeWidth="2" />
           <rect x="266" y="64" width="96" height="38" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
           <text x="314" y="88" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">COURSE</text>
@@ -112,7 +121,7 @@ const ErdExhibitSvg: React.FC<{ type: ErdExhibitDiagramType }> = ({ type }) => {
       )}
 
       {type === 'diagram-student-study-course' && (
-        <svg viewBox="0 0 380 120" className="w-full max-w-sm h-auto" aria-label="Student Study Course ERD Diagram 4">
+        <svg viewBox="0 0 380 120" className="w-full max-w-sm h-auto" aria-label="Student Study Course ERD Diagram">
           <ellipse cx="66" cy="22" rx="44" ry="15" fill="#0F172A" stroke="#60A5FA" strokeWidth="1.5" />
           <text x="66" y="26" textAnchor="middle" fill="#E2E8F0" fontSize="10" fontFamily="JetBrains Mono, monospace" textDecoration="underline">Stu_Id</text>
           <line x1="66" y1="37" x2="66" y2="62" stroke="#94A3B8" strokeWidth="1.5" />
@@ -124,6 +133,44 @@ const ErdExhibitSvg: React.FC<{ type: ErdExhibitDiagramType }> = ({ type }) => {
           <line x1="228" y1="81" x2="266" y2="81" stroke="#94A3B8" strokeWidth="2" />
           <rect x="266" y="62" width="96" height="38" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
           <text x="314" y="86" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">Course</text>
+        </svg>
+      )}
+
+      {type === 'diagram-scientist-invention' && (
+        <svg viewBox="0 0 420 140" className="w-full max-w-md h-auto" aria-label="Scientist Invents Invention ERD Diagram 4">
+          {/* Scientist composite SNam + SID */}
+          <ellipse cx="48" cy="20" rx="34" ry="13" fill="#0F172A" stroke="#60A5FA" strokeWidth="1.5" />
+          <text x="48" y="24" textAnchor="middle" fill="#E2E8F0" fontSize="10" fontFamily="JetBrains Mono, monospace" textDecoration="underline">SID</text>
+          <line x1="56" y1="33" x2="68" y2="66" stroke="#94A3B8" strokeWidth="1.5" />
+
+          <ellipse cx="122" cy="40" rx="36" ry="14" fill="#0F172A" stroke="#34D399" strokeWidth="1.5" />
+          <text x="122" y="44" textAnchor="middle" fill="#A7F3D0" fontSize="10" fontFamily="JetBrains Mono, monospace">SNam</text>
+          <line x1="108" y1="53" x2="88" y2="66" stroke="#94A3B8" strokeWidth="1.5" />
+          <line x1="108" y1="27" x2="96" y2="18" stroke="#94A3B8" strokeWidth="1.2" />
+          <line x1="138" y1="27" x2="150" y2="18" stroke="#94A3B8" strokeWidth="1.2" />
+          <ellipse cx="90" cy="14" rx="28" ry="10" fill="#0F172A" stroke="#94A3B8" strokeWidth="1" />
+          <text x="90" y="17" textAnchor="middle" fill="#CBD5E1" fontSize="8.5" fontFamily="JetBrains Mono, monospace">FName</text>
+          <ellipse cx="154" cy="14" rx="28" ry="10" fill="#0F172A" stroke="#94A3B8" strokeWidth="1" />
+          <text x="154" y="17" textAnchor="middle" fill="#CBD5E1" fontSize="8.5" fontFamily="JetBrains Mono, monospace">LName</text>
+
+          <rect x="24" y="66" width="108" height="38" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
+          <text x="78" y="90" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">Scientist</text>
+
+          <line x1="132" y1="85" x2="170" y2="85" stroke="#94A3B8" strokeWidth="2" />
+          <polygon points="210,59 250,85 210,111 170,85" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
+          <text x="210" y="89" textAnchor="middle" fill="#A7F3D0" fontSize="11.5" fontFamily="JetBrains Mono, monospace" fontWeight="700">Invents</text>
+          <line x1="250" y1="85" x2="288" y2="85" stroke="#94A3B8" strokeWidth="2" />
+
+          <rect x="288" y="66" width="108" height="38" rx="4" fill="#1E293B" stroke="#60A5FA" strokeWidth="2" />
+          <text x="342" y="90" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">Invention</text>
+
+          <ellipse cx="316" cy="24" rx="34" ry="13" fill="#0F172A" stroke="#60A5FA" strokeWidth="1.5" />
+          <text x="316" y="28" textAnchor="middle" fill="#E2E8F0" fontSize="10" fontFamily="JetBrains Mono, monospace" textDecoration="underline">IID</text>
+          <line x1="322" y1="37" x2="332" y2="66" stroke="#94A3B8" strokeWidth="1.5" />
+
+          <ellipse cx="384" cy="24" rx="32" ry="13" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.5" />
+          <text x="384" y="28" textAnchor="middle" fill="#CBD5E1" fontSize="10" fontFamily="JetBrains Mono, monospace">IName</text>
+          <line x1="376" y1="37" x2="356" y2="66" stroke="#94A3B8" strokeWidth="1.5" />
         </svg>
       )}
     </div>

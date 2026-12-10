@@ -448,7 +448,9 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
                   )}
                   <div className="space-y-1">
                     <p className={`font-semibold ${right ? 'text-emerald-900' : 'text-red-900'}`}>
-                      {right ? 'Correct (+10 pts)' : `Expected Answer: ${q.displayAnswer}`}
+                      {right
+                        ? `Correct (+${Math.round(100 / quiz.questions.length)} pts)`
+                        : `Expected Answer: ${q.displayAnswer}`}
                     </p>
                     <p className="text-slate-700 leading-relaxed">{q.explanation}</p>
                   </div>

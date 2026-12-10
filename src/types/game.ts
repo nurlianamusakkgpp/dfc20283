@@ -227,6 +227,7 @@ export type ErdExhibitDiagramType =
   | 'multivalue-attr'
   | 'relationship-attr'
   | 'diagram-student-study-course'
+  | 'diagram-scientist-invention'
   | 'diagram-house-rooms';
 
 export interface McqQuestion {

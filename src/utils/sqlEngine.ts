@@ -684,25 +684,6 @@ function executeCreateTable(sql: string, db: Record<string, SqlTable>): SqlExecu
 }
 
 function executeAlterTable(sql: string, db: Record<string, SqlTable>): SqlExecutionResult {
-  const addColMatch = sql.match(/^ALTER\s+TABLE\s+([a-zA-Z0-9_]+)\s+ADD\s+(?:COLUMN\s+)?([a-zA-Z0-9_]+)\s+([a-zA-Z0-9_]+(?:\([^)]+\))?)/i);
-  if (addColMatch) {
-    const [, tableName, colName, colType] = addColMatch;
-    const table = findTable(db, tableName);
-    if (!table) {
-      return { success: false, columns: [], rows: [], message: `Table "${tableName}" does not exist.` };
-    }
-    table.columns.push({ name: colName, type: colType.toUpperCase() });
-    table.rows.forEach((r) => {
-      r[colName] = null;
-    });
-    return {
-      success: true,
-      columns: ['Column', 'DataType'],
-      rows: table.columns.map((c) => ({ Column: c.name, DataType: c.type })),
-      message: `Added column "${colName}" (${colType.toUpperCase()}) to ${table.name}.`,
-    };
-  }
-
   const addFkMatch = sql.match(
     /^ALTER\s+TABLE\s+([a-zA-Z0-9_]+)\s+ADD\s+(?:CONSTRAINT\s+\w+\s+)?FOREIGN\s+KEY\s*\(([^)]+)\)\s+REFERENCES\s+([a-zA-Z0-9_]+)\s*\(([^)]+)\)/i
   );
@@ -723,6 +704,25 @@ function executeAlterTable(sql: string, db: Record<string, SqlTable>): SqlExecut
       columns: ['Table', 'ForeignKey', 'References'],
       rows: [{ Table: table.name, ForeignKey: colName.trim(), References: `${refTable.toUpperCase()}(${refCol.trim()})` }],
       message: `Foreign key constraint added on ${table.name}(${colName.trim()}).`,
+    };
+  }
+
+  const addColMatch = sql.match(/^ALTER\s+TABLE\s+([a-zA-Z0-9_]+)\s+ADD\s+(?:COLUMN\s+)?([a-zA-Z0-9_]+)\s+([a-zA-Z0-9_]+(?:\([^)]+\))?)/i);
+  if (addColMatch && !/^(FOREIGN|PRIMARY|CONSTRAINT|UNIQUE|CHECK)$/i.test(addColMatch[2])) {
+    const [, tableName, colName, colType] = addColMatch;
+    const table = findTable(db, tableName);
+    if (!table) {
+      return { success: false, columns: [], rows: [], message: `Table "${tableName}" does not exist.` };
+    }
+    table.columns.push({ name: colName, type: colType.toUpperCase() });
+    table.rows.forEach((r) => {
+      r[colName] = null;
+    });
+    return {
+      success: true,
+      columns: ['Column', 'DataType'],
+      rows: table.columns.map((c) => ({ Column: c.name, DataType: c.type })),
+      message: `Added column "${colName}" (${colType.toUpperCase()}) to ${table.name}.`,
     };
   }
 

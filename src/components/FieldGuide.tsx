@@ -68,7 +68,7 @@ export const FieldGuide: React.FC<FieldGuideProps> = ({ onBack }) => {
               <strong className="text-slate-900">Terminology:</strong> Relation = table, Tuple = row, Attribute = column, Degree = attribute count, Cardinality = row count, Domain = legal values.
             </li>
             <li>
-              <strong className="text-slate-900">Referential Integrity:</strong> A Foreign Key value must match a Primary Key in the parent table or be NULL (Cascade, Set Null, Restrict on delete).
+              <strong className="text-slate-900">Referential Integrity:</strong> A Foreign Key value must match a Primary Key in the parent table or be NULL (enforced via Restriction, Cascading, Nullification, or Default Value).
             </li>
             <li>
               <strong className="text-slate-900">Operators:</strong> Selection (σ) filters rows; Projection (π) picks columns; Set ops (∪, ∩, −); Join (⋈) pairs matching keys.
@@ -88,7 +88,7 @@ export const FieldGuide: React.FC<FieldGuideProps> = ({ onBack }) => {
               <strong className="text-slate-900">1NF → 2NF → 3NF:</strong> Atomic values & PK (1NF) → remove partial dependencies on a composite PK (2NF) → remove transitive non-key dependencies (3NF).
             </li>
             <li>
-              <strong className="text-slate-900">ERD Symbols:</strong> Weak Entity (double rectangle), Multi-valued attribute (double oval), Derived attribute (dashed oval), Composite attribute (sub-ovals).
+              <strong className="text-slate-900">ERD Symbols:</strong> Weak Entity (double rectangle), Weak Relationship (double diamond), Multi-valued attribute (double oval), Derived attribute (dashed oval), Composite attribute (sub-ovals).
             </li>
             <li>
               <strong className="text-slate-900">Cardinality:</strong> 1:M puts the 1-side PK into the Many-side as FK; M:N decomposes into a bridge entity with two FKs.
@@ -105,10 +105,9 @@ export const FieldGuide: React.FC<FieldGuideProps> = ({ onBack }) => {
           </h2>
           <pre className="bg-slate-900 text-emerald-300 rounded-xl p-4 text-xs font-mono overflow-x-auto leading-relaxed">
 {`-- DDL Structure
-CREATE TABLE CLUBS (
-  ClubID INT PRIMARY KEY,
-  AdvisorID VARCHAR(8)
-);
+ALTER TABLE COURSES
+ADD FOREIGN KEY (LecturerID)
+REFERENCES LECTURERS(LecturerID);
 
 -- DML Query & Join
 SELECT S.Name, E.Grade
@@ -132,15 +131,15 @@ WHERE E.CourseCode = 'DFC20283';`}
                 <strong className="text-slate-900">ACID:</strong> Atomicity (all or nothing), Consistency (valid state), Isolation (no interference), Durability (survives crashes).
               </li>
               <li>
-                <strong className="text-slate-900">Anomalies & Locks:</strong> Lost Update, Dirty Read, and Inconsistent Retrieval are prevented using Two-Phase Locking (2PL: growing & shrinking phases).
+                <strong className="text-slate-900">Anomalies & Locks:</strong> Lost Update, Uncommitted Data (Dirty Read), and Inconsistent Retrieval are prevented using Two-Phase Locking (2PL: growing & shrinking phases).
               </li>
             </ul>
             <ul className="space-y-2">
               <li>
-                <strong className="text-slate-900">Write-Ahead Logging (WAL):</strong> Log records are flushed to stable storage before dirty data pages hit disk.
+                <strong className="text-slate-900">Write-Ahead Log Rule:</strong> When a transaction commits, its log entry must be written to the transaction log before COMMIT completes.
               </li>
               <li>
-                <strong className="text-slate-900">Crash Recovery:</strong> Committed after last checkpoint → REDO. Active/uncommitted at crash time → UNDO.
+                <strong className="text-slate-900">Crash Recovery:</strong> Committed after last checkpoint → REDO (forwards recovery). Active/uncommitted at failure → UNDO (backwards recovery) & restart.
               </li>
             </ul>
           </div>
