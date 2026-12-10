@@ -2,14 +2,23 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock,
   HelpCircle,
   PenLine,
   RotateCcw,
   Star,
   Table2,
   XCircle,
+  Zap,
 } from 'lucide-react';
+import { SUBTOPIC_ACTIVITIES } from '../../data/dfc20283Data';
 import { FillBlankQuestion, FillBlankQuiz } from '../../types/game';
+import {
+  ActivityScoreBreakdown,
+  computeActivityScore,
+  formatElapsedTime,
+  useActivityTimer,
+} from '../../utils/scoring';
 import { soundFX } from '../../utils/sound';
 import { computeStars } from '../../utils/storage';
 
@@ -106,6 +115,9 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(submitted);
+  const estimatedMinutes = SUBTOPIC_ACTIVITIES[quiz.subtopicKey]?.estimatedMinutes || 6;
 
   const filledCount = quiz.questions.filter((q) => (answers[q.id] || '').trim().length > 0).length;
   const correctCount = quiz.questions.filter((q) =>
@@ -126,13 +138,16 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
 
   const handleSubmit = () => {
     if (submitted) return;
+    const elapsed = getElapsedSeconds();
+    const breakdown = computeActivityScore(earnedPoints, elapsed, estimatedMinutes);
+    setFinalScore(breakdown);
     setSubmitted(true);
-    if (earnedPoints >= 70) {
+    if (breakdown.accuracyPoints >= 70) {
       soundFX.playVictory();
     } else {
       soundFX.playCorrect();
     }
-    onComplete(earnedPoints);
+    onComplete(breakdown.totalPoints);
   };
 
   const handleRestart = () => {
@@ -141,11 +156,20 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
     setOpenHints({});
     setSubmitted(false);
     setShowSummary(false);
+    setFinalScore(null);
+    resetTimer();
     setActiveQuestionId(quiz.questions[0].id);
   };
 
+  const displayScore = finalScore || {
+    accuracyPoints: earnedPoints,
+    speedBonus: 0,
+    totalPoints: earnedPoints,
+    elapsedSeconds,
+  };
+
   if (showSummary) {
-    const stars = computeStars(earnedPoints, 100);
+    const stars = computeStars(displayScore.totalPoints, 125);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -163,21 +187,28 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
             <p className="text-xs font-medium text-slate-500">Subtopic {quiz.code} Recorded</p>
             <h2 className="font-display text-3xl font-bold text-slate-900">{quiz.title}</h2>
             <p className="text-slate-600 text-sm">
-              You answered {correctCount} out of {quiz.questions.length} items accurately and earned{' '}
-              {earnedPoints} assessment points.
+              You answered {correctCount} out of {quiz.questions.length} items accurately in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
+              and earned {displayScore.totalPoints} assessment points.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy</p>
-              <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                {correctCount}/{quiz.questions.length}
+              <p className="text-xs text-slate-500">Accuracy ({correctCount}/{quiz.questions.length})</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {displayScore.accuracyPoints}/100
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Points Saved</p>
-              <p className="font-mono text-2xl font-bold text-emerald-600 tabular-nums">
-                {earnedPoints}/100
+              <p className="text-xs text-slate-500">Speed Bonus</p>
+              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
+                +{displayScore.speedBonus}/25
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                {displayScore.totalPoints}/125
               </p>
             </div>
           </div>
@@ -221,22 +252,32 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
           <span>Back to Activities</span>
         </button>
 
-        <div className="flex items-center gap-6 text-sm tabular-nums">
+        <div className="flex items-center gap-5 text-sm tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-slate-600 font-mono">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <span>{formatElapsedTime(elapsedSeconds)}</span>
+          </span>
           <span className="text-slate-600">
             Answered <strong className="font-mono text-slate-900">{filledCount}/{quiz.questions.length}</strong>
           </span>
           {submitted && (
             <span className="text-slate-600">
-              Score <strong className="font-mono text-emerald-700">{earnedPoints}/100</strong>
+              Score <strong className="font-mono text-emerald-700">{displayScore.totalPoints}/125</strong>
             </span>
           )}
         </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
-          <PenLine className="w-4 h-4" />
-          <span>{quiz.subtitle}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700">
+            <PenLine className="w-4 h-4" />
+            <span>{quiz.subtitle}</span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-700">
+            <Zap className="w-3.5 h-3.5" />
+            <span>Up to +25 speed bonus</span>
+          </span>
         </div>
         <h1 className="font-display text-2xl font-bold text-slate-900">{quiz.title}</h1>
         <p className="text-sm text-slate-600">{quiz.instructions}</p>
@@ -248,10 +289,10 @@ export const FillBlankActivity: React.FC<FillBlankActivityProps> = ({
             <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
               <p className="font-semibold text-emerald-950 text-sm">
-                Activity Graded: {correctCount}/{quiz.questions.length} correct ({earnedPoints}/100 pts saved)
+                Activity Graded: {correctCount}/{quiz.questions.length} correct · {displayScore.accuracyPoints} accuracy + {displayScore.speedBonus} speed = {displayScore.totalPoints}/125 pts saved
               </p>
               <p className="text-xs text-emerald-800">
-                Review each explanation below or open your score card.
+                Completed in {formatElapsedTime(displayScore.elapsedSeconds)}. Review each explanation below or open your score card.
               </p>
             </div>
           </div>

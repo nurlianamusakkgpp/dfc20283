@@ -77,7 +77,7 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
       'RegistrationNumber',
       'Nickname',
       'Email',
-      ...SUBTOPIC_LIST.map((s) => `${s.code}_${s.shortLabel.replace(/[^A-Za-z0-9]/g, '')}_100`),
+      ...SUBTOPIC_LIST.map((s) => `${s.code}_${s.shortLabel.replace(/[^A-Za-z0-9]/g, '')}_${s.maxPoints}`),
       `TotalPoints_${TOTAL_MAX_COURSE_POINTS}`,
       'Percentage',
     ];
@@ -170,7 +170,7 @@ export const LecturerBackend: React.FC<LecturerBackendProps> = ({ onBack }) => {
               DFC20283 Subtopic Scoreboard
             </h1>
             <p className="text-sm text-slate-300">
-              View student registration numbers and itemized scores across all 12 subtopic activities.
+              View student registration numbers and itemized scores across all 12 subtopic activities (125 pts max per subtopic: 100 accuracy + 25 speed bonus).
             </p>
           </div>
           <div className="flex items-center gap-6 tabular-nums">

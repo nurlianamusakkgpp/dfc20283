@@ -3,13 +3,21 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Clock,
   KeyRound,
   Layers,
   RotateCcw,
   Star,
   XCircle,
+  Zap,
 } from 'lucide-react';
-import { NORMALIZATION_SCENARIOS } from '../data/dfc20283Data';
+import { NORMALIZATION_SCENARIOS, SUBTOPIC_ACTIVITIES } from '../data/dfc20283Data';
+import {
+  ActivityScoreBreakdown,
+  computeActivityScore,
+  formatElapsedTime,
+  useActivityTimer,
+} from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 import { computeStars } from '../utils/storage';
 
@@ -39,6 +47,9 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
   const [totalChecks, setTotalChecks] = useState(0);
   const [passedChecks, setPassedChecks] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(finished);
+  const estimatedMinutes = SUBTOPIC_ACTIVITIES.s3_1?.estimatedMinutes || 8;
 
   const scenario = NORMALIZATION_SCENARIOS[scenarioIdx];
 
@@ -150,9 +161,11 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
     } else {
       const maxSteps = NORMALIZATION_SCENARIOS.length * 3;
       const pct = Math.min(100, Math.round((maxSteps / Math.max(maxSteps, totalChecks)) * 100));
+      const breakdown = computeActivityScore(pct, getElapsedSeconds(), estimatedMinutes);
+      setFinalScore(breakdown);
       soundFX.playVictory();
       setFinished(true);
-      onComplete(pct);
+      onComplete(breakdown.totalPoints);
     }
   };
 
@@ -167,12 +180,20 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
     setTotalChecks(0);
     setPassedChecks(0);
     setFinished(false);
+    setFinalScore(null);
+    resetTimer();
   };
 
   if (finished) {
     const maxSteps = NORMALIZATION_SCENARIOS.length * 3;
     const pct = Math.min(100, Math.round((maxSteps / Math.max(maxSteps, totalChecks)) * 100));
-    const stars = computeStars(pct, 100);
+    const displayScore = finalScore || {
+      accuracyPoints: pct,
+      speedBonus: 0,
+      totalPoints: pct,
+      elapsedSeconds,
+    };
+    const stars = computeStars(displayScore.totalPoints, 125);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -192,18 +213,28 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
               Topic 3.1 Normalization Concept
             </h2>
             <p className="text-slate-600 text-sm">
-              You decomposed all {NORMALIZATION_SCENARIOS.length} unnormalized tables into clean 3NF relational schemas ({pct}% efficiency).
+              You decomposed all {NORMALIZATION_SCENARIOS.length} unnormalized tables into clean 3NF relational schemas in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
+              and earned {displayScore.totalPoints} assessment points.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
               <p className="text-xs text-slate-500">Efficiency</p>
-              <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">{pct}%</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {displayScore.accuracyPoints}/100
+              </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Subtopic 3.1 Points</p>
-              <p className="font-mono text-2xl font-bold text-emerald-600 tabular-nums">
-                {pct}/100
+              <p className="text-xs text-slate-500">Speed Bonus</p>
+              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
+                +{displayScore.speedBonus}/25
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                {displayScore.totalPoints}/125
               </p>
             </div>
           </div>
@@ -245,10 +276,14 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Missions</span>
+          <span>Back to Activities</span>
         </button>
 
-        <div className="flex items-center gap-6 text-sm tabular-nums">
+        <div className="flex items-center gap-5 text-sm tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-slate-600 font-mono">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <span>{formatElapsedTime(elapsedSeconds)}</span>
+          </span>
           <span className="text-slate-600">
             Dataset <strong className="font-mono text-slate-900">{scenarioIdx + 1}/{NORMALIZATION_SCENARIOS.length}</strong>
           </span>
@@ -262,7 +297,13 @@ export const NormalizationMission: React.FC<NormalizationMissionProps> = ({
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">{scenario.unnormalizedTableName}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs font-medium text-slate-500">{scenario.unnormalizedTableName}</p>
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-700">
+                <Zap className="w-3.5 h-3.5" />
+                <span>Up to +25 speed bonus</span>
+              </span>
+            </div>
             <h2 className="font-display text-xl font-bold text-slate-900">{scenario.title}</h2>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono">

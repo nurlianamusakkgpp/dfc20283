@@ -33,7 +33,7 @@
         },
         "subtopicScores": {
           "type": "object",
-          "description": "Scores earned (0-100) for each of the 12 DFC20283 subtopic activities.",
+          "description": "Scores earned (0-125: up to 100 accuracy + up to 25 speed bonus) for each of the 12 DFC20283 subtopic activities.",
           "properties": {
             "s1_1": { "type": "integer" },
             "s1_2": { "type": "integer" },
@@ -51,7 +51,7 @@
         },
         "totalPoints": {
           "type": "integer",
-          "description": "Accumulated points across all 12 DFC20283 subtopics (max 1200)."
+          "description": "Accumulated points across all 12 DFC20283 subtopics (max 1500)."
         },
         "completedSqlIds": {
           "type": "array",
@@ -87,7 +87,7 @@
         },
         "totalPoints": {
           "type": "integer",
-          "description": "Total accumulated points across all 12 subtopic activities (max 1200)."
+          "description": "Total accumulated points across all 12 subtopic activities (max 1500)."
         },
         "subtopicsCompleted": {
           "type": "integer",

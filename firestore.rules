@@ -69,18 +69,18 @@ service cloud.firestore {
           's5_1a',
           's5_1b'
         ]) &&
-        scores.s1_1 is int && scores.s1_1 >= 0 && scores.s1_1 <= 100 &&
-        scores.s1_2 is int && scores.s1_2 >= 0 && scores.s1_2 <= 100 &&
-        scores.s1_3 is int && scores.s1_3 >= 0 && scores.s1_3 <= 100 &&
-        scores.s2_1a is int && scores.s2_1a >= 0 && scores.s2_1a <= 100 &&
-        scores.s2_1b is int && scores.s2_1b >= 0 && scores.s2_1b <= 100 &&
-        scores.s2_2 is int && scores.s2_2 >= 0 && scores.s2_2 <= 100 &&
-        scores.s3_1 is int && scores.s3_1 >= 0 && scores.s3_1 <= 100 &&
-        scores.s3_2a is int && scores.s3_2a >= 0 && scores.s3_2a <= 100 &&
-        scores.s3_2b is int && scores.s3_2b >= 0 && scores.s3_2b <= 100 &&
-        scores.s4_1 is int && scores.s4_1 >= 0 && scores.s4_1 <= 100 &&
-        scores.s5_1a is int && scores.s5_1a >= 0 && scores.s5_1a <= 100 &&
-        scores.s5_1b is int && scores.s5_1b >= 0 && scores.s5_1b <= 100;
+        scores.s1_1 is int && scores.s1_1 >= 0 && scores.s1_1 <= 125 &&
+        scores.s1_2 is int && scores.s1_2 >= 0 && scores.s1_2 <= 125 &&
+        scores.s1_3 is int && scores.s1_3 >= 0 && scores.s1_3 <= 125 &&
+        scores.s2_1a is int && scores.s2_1a >= 0 && scores.s2_1a <= 125 &&
+        scores.s2_1b is int && scores.s2_1b >= 0 && scores.s2_1b <= 125 &&
+        scores.s2_2 is int && scores.s2_2 >= 0 && scores.s2_2 <= 125 &&
+        scores.s3_1 is int && scores.s3_1 >= 0 && scores.s3_1 <= 125 &&
+        scores.s3_2a is int && scores.s3_2a >= 0 && scores.s3_2a <= 125 &&
+        scores.s3_2b is int && scores.s3_2b >= 0 && scores.s3_2b <= 125 &&
+        scores.s4_1 is int && scores.s4_1 >= 0 && scores.s4_1 <= 125 &&
+        scores.s5_1a is int && scores.s5_1a >= 0 && scores.s5_1a <= 125 &&
+        scores.s5_1b is int && scores.s5_1b >= 0 && scores.s5_1b <= 125;
     }
 
     function isValidSqlIdList(listVal) {
@@ -124,7 +124,7 @@ service cloud.firestore {
         isValidSubtopicMap(data.subtopicScores) &&
         data.totalPoints is int &&
           data.totalPoints >= 0 &&
-          data.totalPoints <= 1200 &&
+          data.totalPoints <= 1500 &&
           data.totalPoints == (
             data.subtopicScores.s1_1 +
             data.subtopicScores.s1_2 +
@@ -162,7 +162,7 @@ service cloud.firestore {
           data.nickname.size() <= 24 &&
         data.totalPoints is int &&
           data.totalPoints >= 0 &&
-          data.totalPoints <= 1200 &&
+          data.totalPoints <= 1500 &&
         data.subtopicsCompleted is int &&
           data.subtopicsCompleted >= 0 &&
           data.subtopicsCompleted <= 12 &&

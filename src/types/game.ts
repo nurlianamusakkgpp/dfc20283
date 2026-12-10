@@ -48,22 +48,24 @@ export const SUBTOPIC_KEYS: SubtopicKey[] = [
   's5_1b',
 ];
 
+export const SPEED_BONUS_MAX = 25;
+
 export const MAX_SUBTOPIC_POINTS: Record<SubtopicKey, number> = {
-  s1_1: 100,
-  s1_2: 100,
-  s1_3: 100,
-  s2_1a: 100,
-  s2_1b: 100,
-  s2_2: 100,
-  s3_1: 100,
-  s3_2a: 100,
-  s3_2b: 100,
-  s4_1: 100,
-  s5_1a: 100,
-  s5_1b: 100,
+  s1_1: 125,
+  s1_2: 125,
+  s1_3: 125,
+  s2_1a: 125,
+  s2_1b: 125,
+  s2_2: 125,
+  s3_1: 125,
+  s3_2a: 125,
+  s3_2b: 125,
+  s4_1: 125,
+  s5_1a: 125,
+  s5_1b: 125,
 };
 
-export const TOTAL_MAX_COURSE_POINTS = 1200;
+export const TOTAL_MAX_COURSE_POINTS = 1500;
 
 export const EMPTY_SUBTOPIC_SCORES: SubtopicScores = {
   s1_1: 0,

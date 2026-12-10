@@ -125,7 +125,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
             </h1>
 
             <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-              Each subtopic in DFC20283 features its own hands-on game — from crossword puzzles and drag-and-drop sorting to ERD modeling, normalization, SQL queries, and crash recovery. Your best score per subtopic counts toward your end-of-class assessment.
+              Each subtopic in DFC20283 features its own hands-on game — from crossword puzzles and drag-and-drop sorting to ERD modeling, normalization, SQL queries, and crash recovery. Your best combined accuracy and speed bonus score per subtopic counts toward your end-of-class assessment.
             </p>
           </div>
 
@@ -289,7 +289,10 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
                   (sum, k) => sum + (scores[k] || 0),
                   0
                 );
-                const maxTopicPts = topic.subtopicKeys.length * 100;
+                const maxTopicPts = topic.subtopicKeys.reduce(
+                  (sum, k) => sum + SUBTOPIC_ACTIVITIES[k].maxPoints,
+                  0
+                );
                 const pct = Math.round((earned / maxTopicPts) * 100);
                 return (
                   <div key={topic.id}>
@@ -338,7 +341,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
               DFC20283 Subtopic Activities
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Each subtopic awards up to 100 points toward your course total of {TOTAL_MAX_COURSE_POINTS} points.
+              Each subtopic awards up to 100 accuracy points plus up to 25 speed bonus points (125 max) toward your course total of {TOTAL_MAX_COURSE_POINTS.toLocaleString()} points.
             </p>
           </div>
 
@@ -384,7 +387,10 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
               (sum, k) => sum + (scores[k] || 0),
               0
             );
-            const topicMax = topic.subtopicKeys.length * 100;
+            const topicMax = topic.subtopicKeys.reduce(
+              (sum, k) => sum + SUBTOPIC_ACTIVITIES[k].maxPoints,
+              0
+            );
 
             return (
               <div key={topic.id} className="space-y-4">
@@ -471,7 +477,7 @@ export const CampaignHub: React.FC<CampaignHubProps> = ({
                             </span>
                             <p className="text-[11px] text-slate-400 flex items-center gap-1">
                               <Clock className="w-3 h-3" />
-                              <span>~{meta.estimatedMinutes} min</span>
+                              <span>~{meta.estimatedMinutes} min · +25 speed bonus</span>
                             </p>
                           </div>
 

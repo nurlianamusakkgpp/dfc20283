@@ -63,7 +63,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             Course Leaderboard
           </h1>
           <p className="text-sm text-slate-300">
-            Points accumulate automatically from your best score in every subtopic activity.
+            Points accumulate automatically from your best combined accuracy and speed bonus score in every subtopic activity.
           </p>
         </div>
 

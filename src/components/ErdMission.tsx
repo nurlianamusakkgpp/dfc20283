@@ -2,14 +2,22 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock,
   KeyRound,
   Link2,
   RotateCcw,
   Star,
   XCircle,
+  Zap,
 } from 'lucide-react';
-import { ERD_SCENARIOS } from '../data/dfc20283Data';
+import { ERD_SCENARIOS, SUBTOPIC_ACTIVITIES } from '../data/dfc20283Data';
 import { CardinalityType, ErdEntity, KeyRole } from '../types/game';
+import {
+  ActivityScoreBreakdown,
+  computeActivityScore,
+  formatElapsedTime,
+  useActivityTimer,
+} from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 import { computeStars } from '../utils/storage';
 
@@ -33,6 +41,9 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
   const [submitted, setSubmitted] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(finished);
+  const estimatedMinutes = SUBTOPIC_ACTIVITIES.s3_2b?.estimatedMinutes || 7;
 
   const scenario = ERD_SCENARIOS[scenarioIdx];
 
@@ -69,9 +80,12 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
       setSelectedVerb('');
       setSubmitted(false);
     } else {
+      const accuracyPts = Math.min(100, Math.round((correctCount / ERD_SCENARIOS.length) * 100));
+      const breakdown = computeActivityScore(accuracyPts, getElapsedSeconds(), estimatedMinutes);
+      setFinalScore(breakdown);
       soundFX.playVictory();
       setFinished(true);
-      onComplete(correctCount * 25);
+      onComplete(breakdown.totalPoints);
     }
   };
 
@@ -85,12 +99,19 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
     setSubmitted(false);
     setCorrectCount(0);
     setFinished(false);
+    setFinalScore(null);
+    resetTimer();
   };
 
   if (finished) {
-    const pct = Math.round((correctCount / ERD_SCENARIOS.length) * 100);
-    const earnedPts = correctCount * 25;
-    const stars = computeStars(correctCount, ERD_SCENARIOS.length);
+    const accuracyPts = Math.min(100, Math.round((correctCount / ERD_SCENARIOS.length) * 100));
+    const displayScore = finalScore || {
+      accuracyPoints: accuracyPts,
+      speedBonus: 0,
+      totalPoints: accuracyPts,
+      elapsedSeconds,
+    };
+    const stars = computeStars(displayScore.totalPoints, 125);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -112,18 +133,28 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
               Topic 3.2 ERD Cardinality Studio
             </h2>
             <p className="text-slate-600 text-sm">
-              You modeled {correctCount} out of {ERD_SCENARIOS.length} Entity-Relationship Diagrams accurately ({pct}%).
+              You modeled {correctCount} out of {ERD_SCENARIOS.length} Entity-Relationship Diagrams accurately in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
+              and earned {displayScore.totalPoints} assessment points.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Accuracy</p>
-              <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">{pct}%</p>
+              <p className="text-xs text-slate-500">Accuracy ({correctCount}/{ERD_SCENARIOS.length})</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {displayScore.accuracyPoints}/100
+              </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Subtopic 3.2b Points</p>
-              <p className="font-mono text-2xl font-bold text-emerald-600 tabular-nums">
-                {earnedPts}/100
+              <p className="text-xs text-slate-500">Speed Bonus</p>
+              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
+                +{displayScore.speedBonus}/25
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                {displayScore.totalPoints}/125
               </p>
             </div>
           </div>
@@ -230,10 +261,14 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Missions</span>
+          <span>Back to Activities</span>
         </button>
 
-        <div className="flex items-center gap-6 text-sm tabular-nums">
+        <div className="flex items-center gap-5 text-sm tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-slate-600 font-mono">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <span>{formatElapsedTime(elapsedSeconds)}</span>
+          </span>
           <span className="text-slate-600">
             Blueprint <strong className="font-mono text-slate-900">{scenarioIdx + 1}/{ERD_SCENARIOS.length}</strong>
           </span>
@@ -245,9 +280,15 @@ export const ErdMission: React.FC<ErdMissionProps> = ({ onComplete, onExit }) =>
 
       {/* Business Rule Prompt */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-2">
-        <p className="text-xs font-medium text-slate-500">
-          {scenario.title} · Business Rule Specification
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium text-slate-500">
+            {scenario.title} · Business Rule Specification
+          </p>
+          <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-700">
+            <Zap className="w-3.5 h-3.5" />
+            <span>Up to +25 speed bonus</span>
+          </span>
+        </div>
         <p className="text-lg font-medium text-slate-900 leading-relaxed">
           “{scenario.businessRule}”
         </p>

@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, Server, Star, XCircle } from 'lucide-react';
-import { DBMS_ROUNDS } from '../data/dfc20283Data';
+import { ArrowLeft, CheckCircle2, Clock, RotateCcw, Server, Star, XCircle, Zap } from 'lucide-react';
+import { DBMS_ROUNDS, SUBTOPIC_ACTIVITIES } from '../data/dfc20283Data';
+import {
+  ActivityScoreBreakdown,
+  computeActivityScore,
+  formatElapsedTime,
+  useActivityTimer,
+} from '../utils/scoring';
 import { soundFX } from '../utils/sound';
 import { computeStars } from '../utils/storage';
 
@@ -20,6 +26,9 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
   const [componentCorrect, setComponentCorrect] = useState(0);
   const [streak, setStreak] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [finalScore, setFinalScore] = useState<ActivityScoreBreakdown | null>(null);
+  const { elapsedSeconds, getElapsedSeconds, resetTimer } = useActivityTimer(finished);
+  const estimatedMinutes = SUBTOPIC_ACTIVITIES.s1_2?.estimatedMinutes || 6;
 
   const round = DBMS_ROUNDS[roundIdx];
   const isTriage = round.type === 'triage';
@@ -61,9 +70,11 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
       setSelectedCategory(null);
       setSubmitted(false);
     } else {
+      const breakdown = computeActivityScore(totalPts, getElapsedSeconds(), estimatedMinutes);
+      setFinalScore(breakdown);
       soundFX.playVictory();
       setFinished(true);
-      onComplete(totalPts);
+      onComplete(breakdown.totalPoints);
     }
   };
 
@@ -77,10 +88,18 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
     setComponentCorrect(0);
     setStreak(0);
     setFinished(false);
+    setFinalScore(null);
+    resetTimer();
   };
 
   if (finished) {
-    const stars = computeStars(totalPts, 100);
+    const displayScore = finalScore || {
+      accuracyPoints: totalPts,
+      speedBonus: 0,
+      totalPoints: totalPts,
+      elapsedSeconds,
+    };
+    const stars = computeStars(displayScore.totalPoints, 125);
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
@@ -100,22 +119,29 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
               Topic 1.2 DBMS Concept
             </h2>
             <p className="text-slate-600 text-sm">
-              You diagnosed {correctCount} out of {DBMS_ROUNDS.length} scenarios and earned{' '}
-              {totalPts} assessment points.
+              You diagnosed {correctCount} out of {DBMS_ROUNDS.length} scenarios in{' '}
+              <strong className="font-mono text-slate-900">{formatElapsedTime(displayScore.elapsedSeconds)}</strong>{' '}
+              and earned {displayScore.totalPoints} assessment points.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
-              <p className="text-xs text-slate-500">Scenarios Solved</p>
-              <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                {correctCount}/{DBMS_ROUNDS.length}
+              <p className="text-xs text-slate-500">Accuracy ({correctCount}/{DBMS_ROUNDS.length})</p>
+              <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                {displayScore.accuracyPoints}/100
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Subtopic 1.2 Points</p>
-              <p className="font-mono text-2xl font-bold text-emerald-600 tabular-nums">
-                {totalPts}/100
+              <p className="text-xs text-slate-500">Speed Bonus</p>
+              <p className="font-mono text-xl font-bold text-amber-600 tabular-nums">
+                +{displayScore.speedBonus}/25
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Total Saved</p>
+              <p className="font-mono text-xl font-bold text-emerald-600 tabular-nums">
+                {displayScore.totalPoints}/125
               </p>
             </div>
           </div>
@@ -160,7 +186,11 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
           <span>Back to Activities</span>
         </button>
 
-        <div className="flex items-center gap-6 text-sm tabular-nums">
+        <div className="flex items-center gap-5 text-sm tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-slate-600 font-mono">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <span>{formatElapsedTime(elapsedSeconds)}</span>
+          </span>
           <span className="text-slate-600">
             Scenario{' '}
             <strong className="font-mono text-slate-900">
@@ -168,7 +198,7 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
             </strong>
           </span>
           <span className="text-slate-600">
-            Points <strong className="font-mono text-emerald-700">{totalPts}/100</strong>
+            Accuracy <strong className="font-mono text-emerald-700">{totalPts}/100</strong>
           </span>
           <span className="text-slate-600">
             Streak <strong className="font-mono text-amber-600">{streak}x</strong>
@@ -184,12 +214,18 @@ export const DbmsMission: React.FC<DbmsMissionProps> = ({ onComplete, onExit }) 
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-          <Server className="w-4 h-4 text-blue-600" />
-          <span>
-            {isTriage
-              ? 'Subtopic 1.2 · File System vs. DBMS Triage (10 pts each)'
-              : 'Subtopic 1.2 · DBMS Component Routing (10 pts each)'}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
+          <div className="flex items-center gap-2">
+            <Server className="w-4 h-4 text-blue-600" />
+            <span>
+              {isTriage
+                ? 'Subtopic 1.2 · File System vs. DBMS Triage (10 pts each)'
+                : 'Subtopic 1.2 · DBMS Component Routing (10 pts each)'}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 font-mono text-amber-700">
+            <Zap className="w-3.5 h-3.5" />
+            <span>Up to +25 speed bonus</span>
           </span>
         </div>
 
