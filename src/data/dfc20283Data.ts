@@ -1,7 +1,7 @@
 import {
   BlitzQuestion,
   CrosswordPuzzleConfig,
-  DbmsRound,
+  DbmsTwoRoundConfig,
   DragDropDeck,
   ErdScenario,
   FillBlankQuiz,
@@ -85,10 +85,10 @@ export const SUBTOPIC_ACTIVITIES: Record<SubtopicKey, SubtopicActivityMeta> = {
     topicId: 'topic-1',
     topicTitle: 'Topic 1 · Fundamentals of DBMS',
     format: 'triage',
-    formatLabel: 'System Triage',
+    formatLabel: 'Blanks + Matching',
     maxPoints: 125,
     summary:
-      'Diagnose traditional file-based system pitfalls versus DBMS advantages and route operations to core DBMS modules.',
+      'Complete Round 1 (Fill in the Blanks) and Round 2 (Drag & Drop Term Matching) covering DBMS fundamentals, file pitfalls, and architectures.',
     estimatedMinutes: 6,
   },
   s1_3: {
@@ -375,175 +375,191 @@ export const CROSSWORD_S1_1: CrosswordPuzzleConfig = {
 };
 
 // ============================================================================
-// TOPIC 1.2: DBMS Concept (10 Triage & Component Rounds = 100 pts)
+// TOPIC 1.2: DBMS Concept (2 Rounds: Fill in the Blanks + Drag & Drop Matching)
 // ============================================================================
-export const DBMS_ROUNDS: DbmsRound[] = [
-  {
-    id: 'dbms-1',
-    type: 'triage',
-    scenario:
-      'HEP updated Aina’s phone number in their spreadsheet, but the Library borrowing system still texts her old number.',
-    prompt: 'Classify the system state and identify the database issue.',
-    correctSystemType: 'file-pitfall',
-    correctCategory: 'Data Redundancy & Inconsistency',
-    categories: [
-      'Data Redundancy & Inconsistency',
-      'Data Independence',
-      'Concurrent Access Control',
-      'Data Dictionary Enforcement',
-    ],
-    explanation:
-      'Traditional file systems duplicate data across departments. Updating one file without updating others causes inconsistent records.',
-  },
-  {
-    id: 'dbms-2',
-    type: 'triage',
-    scenario:
-      'Two registration clerks attempt to book the last seat in DFC20283 Lab B at the exact same millisecond; the system locks the record so only one succeeds.',
-    prompt: 'Classify the system behavior and identify the DBMS feature.',
-    correctSystemType: 'dbms-advantage',
-    correctCategory: 'Concurrent Access Control',
-    categories: [
-      'Data Isolation',
-      'Concurrent Access Control',
-      'Program-Data Dependence',
-      'Metadata Corruption',
-    ],
-    explanation:
-      'A DBMS uses concurrency control (locking/transactions) so simultaneous users never corrupt shared records or double-book resources.',
-  },
-  {
-    id: 'dbms-3',
-    type: 'triage',
-    scenario:
-      'Exam marks are stored in a custom binary file inside the Exam Unit, while attendance is in a separate CSV file, making combined reports require new custom code.',
-    prompt: 'Classify the system state and identify the file-system limitation.',
-    correctSystemType: 'file-pitfall',
-    correctCategory: 'Data Isolation',
-    categories: [
-      'Data Isolation',
-      'Atomicity of Transactions',
-      'Centralized Backup & Recovery',
-      'Schema Independence',
-    ],
-    explanation:
-      'Data isolation occurs in file-based systems when data is scattered across incompatible formats, making cross-file retrieval difficult.',
-  },
-  {
-    id: 'dbms-4',
-    type: 'triage',
-    scenario:
-      'A developer increases the StudentName column from VARCHAR(40) to VARCHAR(80) in the schema without rewriting existing attendance scripts.',
-    prompt: 'Classify the system behavior and identify the DBMS advantage.',
-    correctSystemType: 'dbms-advantage',
-    correctCategory: 'Data Independence',
-    categories: [
-      'Program-Data Dependence',
-      'Data Independence',
-      'Data Redundancy',
-      'Uncontrolled Access',
-    ],
-    explanation:
-      'Logical and physical data independence allows schema or storage changes in a DBMS without breaking application programs.',
-  },
-  {
-    id: 'dbms-5',
-    type: 'triage',
-    scenario:
-      'Changing a date format from DD/MM/YY to YYYY-MM-DD in a flat payroll file crashes three legacy COBOL reporting programs.',
-    prompt: 'Classify the system behavior and identify the file-system drawback.',
-    correctSystemType: 'file-pitfall',
-    correctCategory: 'Program-Data Dependence',
-    categories: [
-      'Program-Data Dependence',
-      'Query Optimization',
-      'Referential Integrity',
-      'Centralized Security',
-    ],
-    explanation:
-      'In file-based systems, file structure is hardcoded inside every application program (program-data dependence), so structural edits break programs.',
-  },
-  {
-    id: 'dbms-6',
-    type: 'component',
-    scenario:
-      'A database administrator executes CREATE TABLE STUDENTS (StudentID CHAR(12) PRIMARY KEY, Name VARCHAR(60));',
-    prompt: 'Which DBMS component parses this definition and stores its metadata?',
-    correctCategory: 'DDL Compiler & Data Dictionary',
-    categories: [
-      'DDL Compiler & Data Dictionary',
-      'DML Query Optimizer',
-      'Backup & Recovery Manager',
-      'Buffer Pool Flusher',
-    ],
-    explanation:
-      'The DDL Compiler translates Data Definition Language commands and records table metadata inside the Data Dictionary (System Catalog).',
-  },
-  {
-    id: 'dbms-7',
-    type: 'component',
-    scenario:
-      'Power fails halfway through transferring RM150 from Account A to Account B. Upon restart, the partial debit is undone.',
-    prompt: 'Which DBMS component guarantees transaction atomicity and durability?',
-    correctCategory: 'Transaction & Recovery Manager',
-    categories: [
-      'DDL Compiler & Data Dictionary',
-      'Transaction & Recovery Manager',
-      'Report Generator',
-      'File Allocation Table',
-    ],
-    explanation:
-      'The Transaction & Recovery Manager enforces ACID properties, rolling back incomplete transactions using the transaction log.',
-  },
-  {
-    id: 'dbms-8',
-    type: 'component',
-    scenario:
-      'A lecturer runs SELECT * FROM STUDENTS WHERE CGPA >= 3.75 ORDER BY Name; and wants the fastest execution plan using available indexes.',
-    prompt: 'Which DBMS component chooses the optimal retrieval path?',
-    correctCategory: 'Query Processor / Optimizer',
-    categories: [
-      'Query Processor / Optimizer',
-      'Data Dictionary Writer',
-      'Authorization Matrix',
-      'Schema Decomposer',
-    ],
-    explanation:
-      'The Query Processor parses DML queries and its optimizer evaluates indexes and join strategies to execute the query efficiently.',
-  },
-  {
-    id: 'dbms-9',
-    type: 'component',
-    scenario:
-      'A junior technician tries to run DROP TABLE ENROLLMENTS; but is blocked because their role only has SELECT permission.',
-    prompt: 'Which DBMS mechanism enforces role-based access rules?',
-    correctCategory: 'Security & Integrity Manager',
-    categories: [
-      'Security & Integrity Manager',
-      'DDL Compiler & Data Dictionary',
-      'Storage Defragmenter',
-      'Tuple Formatter',
-    ],
-    explanation:
-      'The Security & Integrity Manager verifies user privileges (GRANT/REVOKE) and integrity constraints before allowing table changes.',
-  },
-  {
-    id: 'dbms-10',
-    type: 'component',
-    scenario:
-      'The DBMS allocates disk blocks, manages B-tree index files, and coordinates OS read/write buffers for database pages.',
-    prompt: 'Which DBMS component handles low-level physical data storage on disk?',
-    correctCategory: 'Storage / File Manager',
-    categories: [
-      'Storage / File Manager',
-      'External View Renderer',
-      'DDL Compiler & Data Dictionary',
-      'End-User Form Builder',
-    ],
-    explanation:
-      'The Storage (File) Manager manages allocation of disk space and data structures used to store information on physical media.',
-  },
-];
+export const DBMS_S1_2_CONFIG: DbmsTwoRoundConfig = {
+  subtopicKey: 's1_2',
+  code: '1.2',
+  title: 'Topic 1.2 DBMS Concept',
+  subtitle: '2-Round Activity · Fill in the Blanks & Drag-and-Drop Matching (100 pts + 25 speed)',
+  wordBank: [
+    'DBMS',
+    'backup',
+    'centralized',
+    'database',
+    'distributed',
+    'flexibility',
+    'inconsistency',
+    'interface',
+    'isolation',
+    'protect',
+    'recovery',
+    'redundancy',
+    'retrieve',
+  ],
+  round1Questions: [
+    {
+      id: 's12-r1-q1',
+      promptBefore: '1. A software system that defines, creates, and maintains databases is a ______.',
+      promptAfter: '',
+      acceptedAnswers: ['DBMS', 'database management system'],
+      displayAnswer: 'DBMS',
+      hint: 'Four-letter acronym for Database Management System.',
+      explanation:
+        'A DBMS (Database Management System) is the software system used to define, create, maintain, and control access to databases.',
+    },
+    {
+      id: 's12-r1-q2',
+      promptBefore: '2. A DBMS provides an ______ between a database and its users.',
+      promptAfter: '',
+      acceptedAnswers: ['interface'],
+      displayAnswer: 'interface',
+      hint: 'Users and application programs interact through this boundary.',
+      explanation:
+        'A DBMS acts as an interface between the stored database and end users or application programs.',
+    },
+    {
+      id: 's12-r1-q3',
+      promptBefore: '3. The container that stores data is a ______.',
+      promptAfter: '',
+      acceptedAnswers: ['database'],
+      displayAnswer: 'database',
+      hint: 'Structured collection of related data.',
+      explanation:
+        'A database is the shared collection/container that holds interrelated data.',
+    },
+    {
+      id: 's12-r1-q4',
+      promptBefore: '4. A DBMS can store, modify, ______, and protect data.',
+      promptAfter: '',
+      acceptedAnswers: ['retrieve'],
+      displayAnswer: 'retrieve',
+      hint: 'Fetching or querying stored records.',
+      explanation:
+        'Core DBMS operations allow users to store, modify, retrieve (query), and protect data.',
+    },
+    {
+      id: 's12-r1-q5',
+      promptBefore: '5. A DBMS helps retrieve and ______ data.',
+      promptAfter: '',
+      acceptedAnswers: ['protect'],
+      displayAnswer: 'protect',
+      hint: 'Safeguarding data from unauthorized access or loss.',
+      explanation:
+        'A DBMS enforces security and integrity rules to protect stored data while enabling fast retrieval.',
+    },
+    {
+      id: 's12-r1-q6',
+      promptBefore: '6. Repeated data in separate files is data ______.',
+      promptAfter: '',
+      acceptedAnswers: ['redundancy'],
+      displayAnswer: 'redundancy',
+      hint: 'Duplication across multiple file systems.',
+      explanation:
+        'Data redundancy occurs in traditional file-based systems when multiple departments store duplicate copies of the same data.',
+    },
+    {
+      id: 's12-r1-q7',
+      promptBefore: '7. Departments updating copies differently can cause data ______.',
+      promptAfter: '',
+      acceptedAnswers: ['inconsistency'],
+      displayAnswer: 'inconsistency',
+      hint: 'Copies no longer match one another.',
+      explanation:
+        'Data inconsistency happens when duplicate copies are updated in one department file but left stale in another.',
+    },
+    {
+      id: 's12-r1-q8',
+      promptBefore: '8. Files serving only a specific purpose can cause data ______.',
+      promptAfter: '',
+      acceptedAnswers: ['isolation'],
+      displayAnswer: 'isolation',
+      hint: 'Data is trapped in separate, incompatible silos.',
+      explanation:
+        'Data isolation means data scattered across separate single-purpose files is hard to combine into unified reports.',
+    },
+    {
+      id: 's12-r1-q9',
+      promptBefore: '9. A DBMS provides ______ and recovery when data is lost.',
+      promptAfter: '',
+      acceptedAnswers: ['backup'],
+      displayAnswer: 'backup',
+      hint: 'Creating restorable copies before failures occur.',
+      explanation:
+        'Backup and recovery subsystems restore a database to a consistent state after hardware or software failures.',
+    },
+    {
+      id: 's12-r1-q10',
+      promptBefore: '10. One logical database spread across multiple locations has a ______ architecture.',
+      promptAfter: '',
+      acceptedAnswers: ['distributed'],
+      displayAnswer: 'distributed',
+      hint: 'Opposite of centralized.',
+      explanation:
+        'In a distributed DBMS architecture, a single logical database is physically stored across multiple networked locations.',
+    },
+  ],
+  round2Pairs: [
+    {
+      id: 'pair-dbms',
+      term: 'DBMS',
+      description: 'Software that manages a database and provides controlled access.',
+      explanation: 'A DBMS manages storage, queries, concurrency, and controlled user access.',
+    },
+    {
+      id: 'pair-database',
+      term: 'Database',
+      description: 'A container that stores data.',
+      explanation: 'The database itself is the structured container holding related records.',
+    },
+    {
+      id: 'pair-redundancy',
+      term: 'Redundancy',
+      description: 'Separate departments keep copies of the same data.',
+      explanation: 'File-based systems often duplicate records across separate departmental files.',
+    },
+    {
+      id: 'pair-inconsistency',
+      term: 'Inconsistency',
+      description: 'Departments update the same data differently.',
+      explanation: 'When copies diverge after partial updates, data becomes inconsistent.',
+    },
+    {
+      id: 'pair-isolation',
+      term: 'Isolation',
+      description: 'A file organization serves only a specific purpose.',
+      explanation: 'Single-purpose files isolate data and complicate cross-department reporting.',
+    },
+    {
+      id: 'pair-backup',
+      term: 'Backup and recovery',
+      description: 'A DBMS service for responding when data is lost.',
+      explanation: 'Backup and recovery protect against crashes and restore lost records.',
+    },
+    {
+      id: 'pair-centralized',
+      term: 'Centralized architecture',
+      description: 'All data is at one computer or site, accessible to multiple users.',
+      explanation: 'A centralized architecture stores the entire database at a single physical site.',
+    },
+    {
+      id: 'pair-distributed',
+      term: 'Distributed architecture',
+      description: 'One logical database is physically spread across multiple locations.',
+      explanation: 'A distributed architecture spreads one logical database across multiple sites.',
+    },
+  ],
+  round2DescriptionOrder: [
+    'pair-redundancy',
+    'pair-distributed',
+    'pair-dbms',
+    'pair-backup',
+    'pair-inconsistency',
+    'pair-database',
+    'pair-centralized',
+    'pair-isolation',
+  ],
+};
 
 // ============================================================================
 // TOPIC 1.3: Data Model & Architecture of DBMS (Fill in the Blank)

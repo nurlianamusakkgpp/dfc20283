@@ -243,6 +243,24 @@ export interface DbmsRound {
   explanation: string;
 }
 
+export interface DbmsTermMatchPair {
+  id: string;
+  term: string;
+  description: string;
+  explanation: string;
+}
+
+export interface DbmsTwoRoundConfig {
+  subtopicKey: SubtopicKey;
+  code: string;
+  title: string;
+  subtitle: string;
+  wordBank: string[];
+  round1Questions: FillBlankQuestion[];
+  round2Pairs: DbmsTermMatchPair[];
+  round2DescriptionOrder: string[];
+}
+
 export type KeyRole = 'none' | 'PK' | 'FK';
 
 export interface ErdAttribute {
