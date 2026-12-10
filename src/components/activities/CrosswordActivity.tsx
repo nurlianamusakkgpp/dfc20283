@@ -32,6 +32,7 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const wasSelectedBeforeClickRef = useRef(false);
 
   const gridMap = useMemo(() => {
     const map: Record<string, CellMeta> = {};
@@ -97,6 +98,18 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
 
   const earnedPoints = Math.min(100, Math.round((solvedClueCount / config.clues.length) * 100));
 
+  const syncDirectionForCell = (r: number, c: number) => {
+    const meta = gridMap[`${r}-${c}`];
+    if (!meta) return;
+    const hasAcross = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'across');
+    const hasDown = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'down');
+    if (hasAcross && !hasDown) {
+      setDirection('across');
+    } else if (hasDown && !hasAcross) {
+      setDirection('down');
+    }
+  };
+
   const focusCell = (r: number, c: number) => {
     setSelectedCell({ row: r, col: c });
     const el = inputRefs.current[`${r}-${c}`];
@@ -107,22 +120,17 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
     const meta = gridMap[`${r}-${c}`];
     if (!meta) return;
     soundFX.playClick();
-    if (selectedCell.row === r && selectedCell.col === c) {
-      const hasAcross = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'across');
-      const hasDown = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'down');
-      if (hasAcross && hasDown) {
-        setDirection((prev) => (prev === 'across' ? 'down' : 'across'));
-      }
-    } else {
-      const hasCurrDir = config.clues.some(
-        (cl) => meta.clueIds.includes(cl.id) && cl.direction === direction
-      );
-      if (!hasCurrDir) {
-        const firstClue = config.clues.find((cl) => meta.clueIds.includes(cl.id));
-        if (firstClue) setDirection(firstClue.direction);
-      }
-      setSelectedCell({ row: r, col: c });
+    const hasAcross = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'across');
+    const hasDown = config.clues.some((cl) => meta.clueIds.includes(cl.id) && cl.direction === 'down');
+    if (wasSelectedBeforeClickRef.current && hasAcross && hasDown) {
+      setDirection((prev) => (prev === 'across' ? 'down' : 'across'));
+    } else if (hasAcross && !hasDown) {
+      setDirection('across');
+    } else if (hasDown && !hasAcross) {
+      setDirection('down');
     }
+    wasSelectedBeforeClickRef.current = true;
+    focusCell(r, c);
   };
 
   const moveStep = (r: number, c: number, dr: number, dc: number) => {
@@ -139,12 +147,14 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
     const key = `${r}-${c}`;
     setEntries((prev) => ({ ...prev, [key]: clean }));
     if (clean) {
-      if (direction === 'across') moveStep(r, c, 0, 1);
+      const moveDir = activeClue?.direction || direction;
+      if (moveDir === 'across') moveStep(r, c, 0, 1);
       else moveStep(r, c, 1, 0);
     }
   };
 
   const handleKeyDown = (r: number, c: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    const moveDir = activeClue?.direction || direction;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       moveStep(r, c, 0, 1);
@@ -159,7 +169,7 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
       moveStep(r, c, -1, 0);
     } else if (e.key === 'Backspace' && !entries[`${r}-${c}`]) {
       e.preventDefault();
-      if (direction === 'across') moveStep(r, c, 0, -1);
+      if (moveDir === 'across') moveStep(r, c, 0, -1);
       else moveStep(r, c, -1, 0);
     }
   };
@@ -366,6 +376,10 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
                   return (
                     <div
                       key={key}
+                      onMouseDown={() => {
+                        wasSelectedBeforeClickRef.current =
+                          selectedCell.row === r && selectedCell.col === c;
+                      }}
                       onClick={() => handleCellClick(r, c)}
                       className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded border transition-colors ${
                         isCorrectCell
@@ -393,7 +407,10 @@ export const CrosswordActivity: React.FC<CrosswordActivityProps> = ({
                         maxLength={2}
                         readOnly={submitted}
                         value={val}
-                        onFocus={() => setSelectedCell({ row: r, col: c })}
+                        onFocus={() => {
+                          setSelectedCell({ row: r, col: c });
+                          syncDirectionForCell(r, c);
+                        }}
                         onChange={(e) => handleLetterChange(r, c, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(r, c, e)}
                         aria-label={`Row ${r + 1} Column ${c + 1}`}
